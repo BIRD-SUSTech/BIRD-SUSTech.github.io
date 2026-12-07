@@ -64,6 +64,7 @@ def footer(prefix=""):
             <div class="footer-bottom">
                 <span>{COPYRIGHT}</span>
                 <div class="social">
+                    <a href="#" id="siteQrLink" class="social-link">{i18n('Website QR', '官网二维码')}</a>
                     <a href="#" id="qrLink" class="social-link">{i18n('Xiaohongshu', '小红书')}</a>
                     <a href="mailto:{CONTACT_EMAIL}" class="social-link">{i18n('Email', '邮箱')}</a>
                 </div>
@@ -73,9 +74,34 @@ def footer(prefix=""):
 
 
 def qr_modal(prefix=""):
-    return f"""    <!-- ===== 小红书二维码模态框 ===== -->
+    return f"""    <!-- ===== 二维码弹窗：官网 / 小红书 ===== -->
+    <div class="qr-modal" id="siteQrModal">
+        <div class="qr-modal-content">
+            <img src="{prefix}images/qr/bird-lab-org.png" alt="Website QR Code: https://bird-lab.org/ / 官网二维码" />
+        </div>
+    </div>
     <div class="qr-modal" id="qrModal">
         <div class="qr-modal-content">
             <img src="{prefix}images/social/xiaohongshu.jpg" alt="Xiaohongshu QR Code / 小红书二维码" />
         </div>
-    </div>"""
+    </div>
+    <script>
+    (function () {{
+        var pairs = [['siteQrLink', 'siteQrModal']];
+        pairs.forEach(function (p) {{
+            var link = document.getElementById(p[0]);
+            var modal = document.getElementById(p[1]);
+            if (!link || !modal) return;
+            link.addEventListener('click', function (e) {{
+                e.preventDefault();
+                modal.classList.add('open');
+            }});
+            modal.addEventListener('click', function (e) {{
+                if (e.target === modal) modal.classList.remove('open');
+            }});
+            document.addEventListener('keydown', function (e) {{
+                if (e.key === 'Escape') modal.classList.remove('open');
+            }});
+        }});
+    }})();
+    </script>"""
