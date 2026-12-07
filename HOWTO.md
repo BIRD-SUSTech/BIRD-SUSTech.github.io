@@ -108,6 +108,9 @@ python tools\build_members.py
 - **PI 个人页不放论文区**：岳天奇（`tianqi-yue`）页面不显示 Publications 区块（`data/members.json` 里其 `publications` 保持空数组，生成器也会跳过）；实验室论文统一在 `publications.html` 展示
 - **中文标题**：自动翻译补上；译法有疑问会问你
 - **研究方向 / 关键词**：按内容推断，新关键词自动补进筛选下拉
+- **方向归属可多值**：一篇论文可同时属于多个研究方向（如「真空吸附 + 仿生人形机器人」），`research` 里写多个 slug、空格分隔；
+  「仿生人形机器人」这一项在前端会**自动合并** `artificial-joints` / `artificial-muscles` / `joint-muscle-control` 三个子方向，
+  子方向的论文不必额外加 `humanoid-robotics`
 - 作者有重名或缩写疑义时，会集中问你一次
 - 成员只有主页链接（Google Scholar / ORCID 等）：写进 `scholar_url`，论文区显示链接
 
@@ -128,7 +131,8 @@ python tools\build_members.py
 - 报告控制在 5 行以内，但必须包含：改了什么 / 你要验证什么 / 待你决策什么
 
 **绝不允许为了省 token 而省略的**
-- 生成后跑 `tools/check_site.py` 自检（链接、图片、双语配对、标签配对）
+- 生成后跑 `tools/check_site.py` 自检（链接、图片、双语配对、标签配对、论文筛选覆盖）
+- 新增 / 修改论文后，按 2.7 节把三个筛选下拉各过一遍（尤其「仿生人形机器人」）
 - 关键字段核对：姓名、邮箱、日期、URL 是否有效可访问
 - 中英双语必须成对；缺一边要补齐（不得只留一种语言）
 - 材料归档与规范命名（`member materials/`、`images/people/<slug>.jpeg`）
@@ -136,6 +140,28 @@ python tools\build_members.py
 - 不得删改你提供的文案内容（除非你要求调整）
 
 **避免"试探式"调用**：先想清楚再执行，不要"跑一条看看结果再说"。
+
+## 2.7 论文筛选自检（新增或修改论文后必做）
+
+**为什么会筛不出来**：`publications.html` 的三个下拉都是靠论文卡片上的 `data-year` / `data-research` / `data-keywords` 属性过滤的。
+论文的 `research` 只写了「真空吸附」，那么选「仿生人形机器人」时就看不到它——即使它讲的是人形机器人肩关节。
+
+**规则（写数据源时就定好）**
+1. `research` 决定论文属于哪个研究方向，**可写多个**：`"suction-adhesion humanoid-robotics"`（JSON 写成数组也行，生成器会转换）；
+2. `keywords` 决定「关键词」下拉；论文显示的标签就来自这里，改关键词要连 `tags` 一起改（生成器会校验二者一致）；
+3. 关键词里出现的**方向级标签**（如 `humanoid-robotics`、`suction-adhesion`）必须同时写进 `research`，否则选该方向就是漏这篇；
+4. 例外：「仿生人形机器人」筛选会合并 `artificial-joints` / `artificial-muscles` / `joint-muscle-control` 三个子方向；
+5. 下拉里不要留「没有任何论文」的空选项（选中后空白清单，读者会以为内容丢了）；确实暂时不用就从 `research_options` / `keyword_options` 删掉。
+
+**每次的检查动作（三步）**
+1. **年份**：选该论文的年份，能看到它；
+2. **研究方向**：把它应该属于的每一项都选一遍（含「仿生人形机器人」），确认出现；同时反向看一眼没有混进明显无关的论文；
+3. **关键词**：逐个选该论文的关键词，确认都能筛出它；再点论文上的标签（`publications.html?keyword=xxx`），页面会按关键词过滤并闪烁。
+
+**自动化兜底**：`python tools/check_site.py` 已内置「论文筛选覆盖」检查——
+论文声明的方向 / 关键词是否都在下拉里、关键词里的方向级标签是否漏写进 `research`、哪些下拉项无人使用；
+不合格会直接报 `✗` 并以非 0 退出（`tools/publish.sh` 会因此拦住提交）。`build_publications.py` 另会校验 `tags` 与 `keywords` 是否一致、
+缺 `id` 等数据问题。
 
 ## 3. 指令模板（复制后改几个字即可）
 
@@ -189,7 +215,8 @@ bio_zh 改成「……」，bio_en 改成「……」
 ```
 按 HOWTO.md 操作。新增论文：https://doi.org/10.xxxx/xxxxx
 ```
-（知道研究方向/关键词可以顺带说，不说就按内容推断。作者里的实验室成员会自动加链接、并同步到其个人页。）
+（知道研究方向/关键词可以顺带说，不说就按内容推断。作者里的实验室成员会自动加链接、并同步到其个人页。
+论文可属于多个研究方向，如「真空吸附 + 仿生人形机器人」；新增后我会按 2.7 节把三个筛选下拉过一遍。）
 
 ### ⑥ 拼活动照片
 ```
