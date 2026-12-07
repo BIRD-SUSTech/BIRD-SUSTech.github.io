@@ -389,6 +389,25 @@
             border-left: 4px solid var(--color-primary);
             padding-left: 12px;
         }
+        /* 锚点直达某篇论文时的单次高亮：浅色底 + 左侧色条，不改变布局（内阴影代替边框） */
+        @keyframes paper-target-flash {
+            0% {
+                background-color: var(--color-primary-light);
+                box-shadow: inset 4px 0 0 var(--color-primary);
+            }
+            65% {
+                background-color: var(--color-primary-light);
+                box-shadow: inset 4px 0 0 var(--color-primary);
+            }
+            100% {
+                background-color: transparent;
+                box-shadow: inset 4px 0 0 transparent;
+            }
+        }
+        .paper-target-flash {
+            animation: paper-target-flash 1.6s ease-out 1 both;
+            border-radius: var(--radius-sm);
+        }
 
         /* ===== 出版物列表 ===== */
         .publications-section {
@@ -412,6 +431,10 @@
         }
         .publication-item:last-child {
             border-bottom: none;
+        }
+        /* 经锚点直达某篇论文（如新闻页的“查看论文”）时，让目标卡片离导航栏留出呼吸空间 */
+        .publication-item[id] {
+            scroll-margin-top: calc(var(--nav-height) + 64px);
         }
 
         .publication-item .title {
@@ -779,6 +802,7 @@
                 <option value="artificial-joints" data-en="Artificial Joints" data-zh="人工关节">Artificial Joints</option>
                 <option value="artificial-muscles" data-en="Artificial Muscles" data-zh="人工肌肉">Artificial Muscles</option>
                 <option value="joint-muscle-control" data-en="Control of Joint-Muscle Complex" data-zh="关节肌肉复合体的控制">Control of Joint-Muscle Complex</option>
+                <option value="general" data-en="General" data-zh="其他">General</option>
             </select>
             <label class="label" for="keywordFilter">🔖 <span class="i18n"><span data-lang="en">Filter by keywords:</span><span data-lang="zh">按关键词筛选：</span></span></label>
             <select id="keywordFilter" class="year-select">
@@ -789,9 +813,9 @@
                 <option value="cooperative-control" data-en="Cooperative Control" data-zh="协同控制">Cooperative Control</option>
                 <option value="gripping" data-en="Gripping" data-zh="抓取">Gripping</option>
                 <option value="humanoid-robotics" data-en="Humanoid Robotics" data-zh="人形机器人">Humanoid Robotics</option>
-                <option value="multi-dof" data-en="Multi-DOF" data-zh="多自由度">Multi-DOF</option>
                 <option value="physical-intelligence" data-en="Physical Intelligence" data-zh="物理智能">Physical Intelligence</option>
                 <option value="rigid-flexible-coupling" data-en="Rigid-Flexible Coupling" data-zh="刚柔耦合">Rigid-Flexible Coupling</option>
+                <option value="shoulder-joint" data-en="Shoulder Joint" data-zh="肩关节">Shoulder Joint</option>
                 <option value="soft-robotics" data-en="Soft Robotics" data-zh="软体机器人">Soft Robotics</option>
                 <option value="suction-adhesion" data-en="Suction Adhesion" data-zh="真空吸附">Suction Adhesion</option>
                 <option value="superlubrication" data-en="Superlubrication" data-zh="超润滑">Superlubrication</option>
@@ -807,6 +831,23 @@
         <div class="container">
             <!-- PUBLICATIONS:START （由 tools/build_publications.py 生成，勿手工编辑） -->
             <!-- ====== 论文 1 ====== -->
+            <div class="publication-item reveal reveal-delay-1" id="paper-nature-comm-2026" data-year="2026" data-research="suction-adhesion humanoid-robotics" data-keywords="suction-adhesion,superlubrication,humanoid-robotics,shoulder-joint">
+                <div class="title">
+                    <a href="https://doi.org/10.1038/s41467-026-80347-5" target="_blank" rel="noopener">
+                        <span class="i18n"><span data-lang="en">Super-lubricated suction for stable and flexible joints inspired by human shoulder</span><span data-lang="zh">受人体肩关节启发的超润滑真空吸附，实现稳定灵活的关节</span></span>
+                    </a>
+                </div>
+                <div class="authors"><a href="members/tianqi-yue.html">Tianqi Yue</a>*, Lei Wu, Loong Yi Lee, Guanqi Liang, Hermes Bloomfield-Gadêlha, &amp; Jonathan Rossiter*</div>
+                <div class="venue">Nature Communications, 2026.</div>
+                <div class="tags">
+                    <a href="publications.html?keyword=suction-adhesion"><span class="i18n"><span data-lang="en">Suction Adhesion</span><span data-lang="zh">真空吸附</span></span></a>
+                    <a href="publications.html?keyword=superlubrication"><span class="i18n"><span data-lang="en">Superlubrication</span><span data-lang="zh">超润滑</span></span></a>
+                    <a href="publications.html?keyword=humanoid-robotics"><span class="i18n"><span data-lang="en">Humanoid Robotics</span><span data-lang="zh">人形机器人</span></span></a>
+                    <a href="publications.html?keyword=shoulder-joint"><span class="i18n"><span data-lang="en">Shoulder Joint</span><span data-lang="zh">肩关节</span></span></a>
+                </div>
+            </div>
+
+            <!-- ====== 论文 2 ====== -->
             <div class="publication-item reveal reveal-delay-1" id="paper-smd-2026" data-year="2026" data-research="artificial-joints" data-keywords="humanoid-robotics,transmission,actuation">
                 <div class="title">
                     <a href="https://www.sciexplor.com/smd/articles/smd.2026.0066" target="_blank" rel="noopener">
@@ -822,7 +863,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 2 ====== -->
+            <!-- ====== 论文 3 ====== -->
             <div class="publication-item reveal reveal-delay-2" id="paper-science-robotics-2025" data-year="2025" data-research="suction-adhesion" data-keywords="suction-adhesion,soft-robotics,physical-intelligence">
                 <div class="title">
                     <a href="https://doi.org/10.1126/scirobotics.adr4264" target="_blank" rel="noopener">
@@ -838,7 +879,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 3 ====== -->
+            <!-- ====== 论文 4 ====== -->
             <div class="publication-item reveal reveal-delay-3" id="paper-nature-comm-2024" data-year="2024" data-research="suction-adhesion" data-keywords="suction-adhesion,climbing">
                 <div class="title">
                     <a href="https://doi.org/10.1038/s41467-024-48293-2" target="_blank" rel="noopener">
@@ -853,7 +894,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 4 ====== -->
+            <!-- ====== 论文 5 ====== -->
             <div class="publication-item reveal reveal-delay-4" id="paper-pnas-2024" data-year="2024" data-research="suction-adhesion" data-keywords="suction-adhesion,gripping">
                 <div class="title">
                     <a href="https://doi.org/10.1073/pnas.2314359121" target="_blank" rel="noopener">
@@ -868,7 +909,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 5 ====== -->
+            <!-- ====== 论文 6 ====== -->
             <div class="publication-item reveal reveal-delay-5" data-year="2024" data-research="general" data-keywords="soft-robotics,gripping,variable-stiffness">
                 <div class="title">
                     <a href="https://scholar.google.com/scholar?q=A%20Phase-Change%20Emulsion%20Jamming%20Gripper%20for%20Manipulation%20of%20Micro-Scale%20Textured%20Surfaces" target="_blank" rel="noopener">
@@ -884,7 +925,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 6 ====== -->
+            <!-- ====== 论文 7 ====== -->
             <div class="publication-item reveal reveal-delay-6" data-year="2023" data-research="suction-adhesion" data-keywords="suction-adhesion,gripping">
                 <div class="title">
                     <a href="https://scholar.google.com/scholar?q=Shape-Conformable%20Suction%20Cups%20with%20Controllable%20Adaptive%20Suction%20on%20Complex%20Surfaces" target="_blank" rel="noopener">
@@ -899,7 +940,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 7 ====== -->
+            <!-- ====== 论文 8 ====== -->
             <div class="publication-item reveal reveal-delay-7" data-year="2023" data-research="general" data-keywords="soft-robotics,variable-stiffness">
                 <div class="title">
                     <a href="https://scholar.google.com/scholar?q=A%20Silicone-sponge-based%20Variable-stiffness%20Device" target="_blank" rel="noopener">
@@ -914,7 +955,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 8 ====== -->
+            <!-- ====== 论文 9 ====== -->
             <div class="publication-item reveal reveal-delay-8" data-year="2023" data-research="suction-adhesion" data-keywords="suction-adhesion,soft-robotics">
                 <div class="title">
                     <a href="https://scholar.google.com/scholar?q=Hydrogel-actuated%20Soft%20Sucker%20with%20Mucus%20Secretion" target="_blank" rel="noopener">
@@ -929,7 +970,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 9 ====== -->
+            <!-- ====== 论文 10 ====== -->
             <div class="publication-item reveal reveal-delay-9" data-year="2022" data-research="suction-adhesion" data-keywords="suction-adhesion,soft-robotics">
                 <div class="title">
                     <a href="https://scholar.google.com/scholar?q=A%20Contact-triggered%20Adaptive%20Soft%20Suction%20Cup" target="_blank" rel="noopener">
@@ -944,7 +985,7 @@
                 </div>
             </div>
 
-            <!-- ====== 论文 10 ====== -->
+            <!-- ====== 论文 11 ====== -->
             <div class="publication-item reveal reveal-delay-10" data-year="2021" data-research="general" data-keywords="soft-robotics">
                 <div class="title">
                     <a href="https://scholar.google.com/scholar?q=Friction-driven%20three-foot%20robot%20inspired%20by%20snail%20movement" target="_blank" rel="noopener">
@@ -1149,6 +1190,27 @@
                         }, 4700);
                     }, 120);
                 }
+            })();
+
+            // 直接以论文锚点打开（如新闻页的“查看论文”）时，定位到该论文并高亮闪烁，便于读者分辨
+            (function() {
+                function focusHashTarget() {
+                    const rawHash = window.location.hash;
+                    if (!rawHash || rawHash.length < 2) { return; }
+                    const targetId = rawHash.slice(1);
+                    let target = null;
+                    try { target = document.getElementById(decodeURIComponent(targetId)); } catch (e) { target = document.getElementById(targetId); }
+                    if (!target || !target.classList.contains('publication-item')) { return; }
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    target.classList.add('paper-target-flash');
+                    setTimeout(function() { target.classList.remove('paper-target-flash'); }, 1700);
+                }
+                if (document.readyState === 'complete') {
+                    setTimeout(focusHashTarget, 80);
+                } else {
+                    window.addEventListener('load', function() { setTimeout(focusHashTarget, 80); });
+                }
+                window.addEventListener('hashchange', function() { setTimeout(focusHashTarget, 0); });
             })();
 
             console.log('✅ BIRD Lab Publications 页面已加载。');

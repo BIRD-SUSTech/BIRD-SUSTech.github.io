@@ -9,6 +9,8 @@
   3. 双语成对：每个页面 data-lang="en" 与 data-lang="zh" 数量是否相等
   4. 标签配对：<a> 与 </a>、<div> 与 </div> 数量是否平衡（粗略启发式）
   5. 生成区块锚点：members 页与 people.html 的卡片区、publications 列表锚点是否成对
+  6. 论文筛选覆盖：每篇论文声明的研究方向 / 关键词是否都在三个下拉里；关键词里出现的
+     方向级标签（如 humanoid-robotics）是否也写进了 research —— 漏写会导致该方向筛不到这篇
 
 用法：
     python tools/check_site.py          # 输出问题清单
@@ -27,6 +29,48 @@ SKIP_DIRS = {".git", "node_modules", "tools", "data", "inbox", "member materials
 
 HREF = re.compile(r'href="([^"#?]+?\.html)(?:[#?][^"]*)?"')
 SRC = re.compile(r'src="([^"]+)"')
+
+# 与 publications.html 中脚本保持一致：「仿生人形机器人」筛选会合并这三个子方向
+HUMANOID_CHILDREN = {"artificial-joints", "artificial-muscles", "joint-muscle-control"}
+
+
+def check_publication_filters():
+    """论文与三个筛选下拉的一致性：确保每篇论文都能被它声称的方向/关键词筛出来。"""
+    import json
+
+    path = ROOT / "data" / "publications.json"
+    if not path.exists():
+        return [], []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    research = [o["slug"] for o in data.get("research_options", [])]
+    keywords = [o["slug"] for o in data.get("keyword_options", [])]
+    errors, warnings = [], []
+    used_r, used_k = set(), set()
+    for n, it in enumerate(data.get("items", []), start=1):
+        name = it.get("id") or f"第{n}篇"
+        r = it.get("research")
+        r = r.split() if isinstance(r, str) else list(r or [])
+        kws = it.get("keywords", [])
+        used_r.update(r)
+        used_k.update(kws)
+        for s in r:
+            if s not in research:
+                errors.append(f"{name}: 研究方向「{s}」不在筛选下拉里 → 任何研究方向筛选下都看不到这篇")
+        for s in kws:
+            if s not in keywords:
+                errors.append(f"{name}: 关键词「{s}」不在筛选下拉里")
+        # 方向级关键词必须同时体现在 research 上，否则按该方向筛会漏掉这篇
+        for s in kws:
+            if s in research and s not in r:
+                # 例外：「仿生人形机器人」筛选在前端会合并三个子方向
+                if s == "humanoid-robotics" and set(r) & HUMANOID_CHILDREN:
+                    continue
+                errors.append(f"{name}: 关键词含「{s}」但 research 未包含它 → 选「{s}」方向时这篇论文不显示")
+    for label, opts, used in (("研究方向", research, used_r), ("关键词", keywords, used_k)):
+        dead = [s for s in opts if s not in used]
+        if dead:
+            warnings.append(f"{label}下拉的 {'/'.join(dead)} 没有任何论文使用（选中后列表为空）")
+    return errors, warnings
 
 
 def pages():
@@ -105,8 +149,20 @@ def main():
                 print("   ✗", p)
         elif show_all:
             print(f"[{rel}] ✓")
+
+    # 6) 论文筛选覆盖（数据源 vs 三个下拉，规则与 publications.html 的脚本一致）
+    filter_errors, filter_warnings = check_publication_filters()
+    if filter_errors:
+        print("\n[data/publications.json 筛选]")
+        for e in filter_errors:
+            print("   ✗", e)
+    if filter_warnings:
+        print("\n[data/publications.json 筛选 · 提示]")
+        for w in filter_warnings:
+            print("   ·", w)
+
     print(f"\n检查 {total} 个页面，{bad} 个页面有问题" if bad else f"\n检查 {total} 个页面，全部通过 ✓")
-    return 1 if bad else 0
+    return 1 if (bad or filter_errors) else 0
 
 
 if __name__ == "__main__":

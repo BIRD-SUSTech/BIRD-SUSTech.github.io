@@ -31,6 +31,32 @@
       }
     },
     {
+      "id": "2026-12-06",
+      "date": "2026.12.06",
+      "pinned": false,
+      "image": "images/news/2026-12-06.jpg",
+      "reveal_delay": 0,
+      "title_en": "BIRD Lab publishes bioinspired super-lubricated shoulder joint in Nature Communications",
+      "title_zh": "BIRD Lab 仿生超润滑真空吸附肩关节研究在 Nature Communications 发表",
+      "body_en": "Our paper on a human-shoulder-inspired super-lubricated suction joint has been published in Nature Communications. The work shows that negative pressure inside the joint capsule is a key mechanism of shoulder stability, and replicates it with a curvature-matched artificial glenoid lined with highly entangled hydrogel cartilage — balancing flexibility and stability in a humanoid robotic shoulder joint and paving the way for fluent, human-like motion in future humanoid robots.",
+      "body_zh": "实验室论文《受人体肩关节启发的超润滑真空吸附，实现稳定灵活的关节》在 Nature Communications 发表。研究指出，关节腔内的负压是维持肩关节稳定的重要机制；团队用曲率匹配的仿生关节盂与高缠结水凝胶人工软骨复现这一机制，实现了人形机器人仿生肩关节灵活性与稳定性的平衡，有望使未来人形机器人实现拟人的流畅运动。",
+      "link": {
+        "url": "publications.html#paper-nature-comm-2026",
+        "en": "View Publications →",
+        "zh": "查看论文 →"
+      },
+      "tag_en": "Bionic Shoulder Joint",
+      "tag_zh": "仿生肩关节",
+      "in_news": true,
+      "on_home": true,
+      "home_title_en": "",
+      "home_title_zh": "",
+      "home_reveal_delay": 2,
+      "home_body_en": "Our super-lubricated suction shoulder joint is out in Nature Communications, balancing flexibility and stability to bring fluent, human-like motion closer for future humanoid robots.",
+      "home_body_zh": "仿生滑动真空吸附肩关节研究在 Nature Communications 发表，实现了人形机器人肩关节灵活性与稳定性的平衡，有望让未来人形机器人实现拟人的流畅运动。",
+      "home_link": null
+    },
+    {
       "id": "2026-11-16",
       "date": "2026.11.16",
       "pinned": false,

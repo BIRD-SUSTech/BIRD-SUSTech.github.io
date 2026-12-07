@@ -5,6 +5,48 @@
   },
   "items": [
     {
+      "id": "paper-nature-comm-2026",
+      "year": "2026",
+      "research": [
+        "suction-adhesion",
+        "humanoid-robotics"
+      ],
+      "keywords": [
+        "suction-adhesion",
+        "superlubrication",
+        "humanoid-robotics",
+        "shoulder-joint"
+      ],
+      "reveal_delay": 1,
+      "url": "https://doi.org/10.1038/s41467-026-80347-5",
+      "title_en": "Super-lubricated suction for stable and flexible joints inspired by human shoulder",
+      "title_zh": "受人体肩关节启发的超润滑真空吸附，实现稳定灵活的关节",
+      "authors_html": "<a href=\"members/tianqi-yue.html\">Tianqi Yue</a>*, Lei Wu, Loong Yi Lee, Guanqi Liang, Hermes Bloomfield-Gadêlha, &amp; Jonathan Rossiter*",
+      "venue": "Nature Communications, 2026.",
+      "tags": [
+        {
+          "slug": "suction-adhesion",
+          "en": "Suction Adhesion",
+          "zh": "真空吸附"
+        },
+        {
+          "slug": "superlubrication",
+          "en": "Superlubrication",
+          "zh": "超润滑"
+        },
+        {
+          "slug": "humanoid-robotics",
+          "en": "Humanoid Robotics",
+          "zh": "人形机器人"
+        },
+        {
+          "slug": "shoulder-joint",
+          "en": "Shoulder Joint",
+          "zh": "肩关节"
+        }
+      ]
+    },
+    {
       "id": "paper-smd-2026",
       "year": "2026",
       "research": "artificial-joints",
@@ -312,6 +354,11 @@
       "slug": "joint-muscle-control",
       "en": "Control of Joint-Muscle Complex",
       "zh": "关节肌肉复合体的控制"
+    },
+    {
+      "slug": "general",
+      "en": "General",
+      "zh": "其他"
     }
   ],
   "keyword_options": [
@@ -346,11 +393,6 @@
       "zh": "人形机器人"
     },
     {
-      "slug": "multi-dof",
-      "en": "Multi-DOF",
-      "zh": "多自由度"
-    },
-    {
       "slug": "physical-intelligence",
       "en": "Physical Intelligence",
       "zh": "物理智能"
@@ -359,6 +401,11 @@
       "slug": "rigid-flexible-coupling",
       "en": "Rigid-Flexible Coupling",
       "zh": "刚柔耦合"
+    },
+    {
+      "slug": "shoulder-joint",
+      "en": "Shoulder Joint",
+      "zh": "肩关节"
     },
     {
       "slug": "soft-robotics",

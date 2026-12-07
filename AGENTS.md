@@ -33,7 +33,7 @@
 | `tools/audit_members.py` | 核对数据源字段完整性（照片/双语/教育缺失） |
 | `tools/build_publications.py` | 生成 `publications.html` 的论文列表与三个筛选下拉（`--check` 预演） |
 | `tools/extract_publications.py` | 由 `publications.html` 反向提取论文数据（`--from-git` 从 HEAD 读） |
-| `tools/check_site.py` | 全站自检：链接 / 图片 / 双语配对 / 标签配对 / 生成锚点 |
+| `tools/check_site.py` | 全站自检：链接 / 图片 / 双语配对 / 标签配对 / 生成锚点 / 论文筛选覆盖 |
 | `tools/chrome.py` | **导航栏 / 页脚 / 二维码弹窗的唯一模板**（全站共用） |
 | `tools/build_chrome.py` | 把公共区块同步到 6 个主页面 |
 | `tools/build_news.py`、`tools/extract_news.py` | 新闻列表与首页卡片的生成 / 反向提取 |
@@ -112,6 +112,10 @@ members/*.html  +  people.html 的成员卡片区
    - **年份取「在线发表日期」（published / online first）所在年份**，不采用卷期标注年份；`venue` 末尾年份须与 `year` 一致
      （例：SMD 卷期写作 2027;3:202653、online 发表 2026-11-09 → `year: "2026"`，venue `… 3, 202653, 2026.`）
    - 出现新关键词：同时补进 `keyword_options`（筛选下拉与标签共用）
+   - `research` **可多值**：空格分隔的多个 slug 或 JSON 数组（生成器统一转成空格串），
+     如 `"suction-adhesion humanoid-robotics"`；关键词里出现方向级 slug（如 `humanoid-robotics`）时**必须**同时写进
+     `research`，否则该方向筛选会漏掉这篇（`check_site.py` 会报错）。「仿生人形机器人」筛选在前端自动合并
+     `artificial-joints` / `artificial-muscles` / `joint-muscle-control` 三个子方向
 4. **同步成员个人页**
    - 对每位匹配到的成员，在 `data/members.json` 的 `publications` 数组追加：
      `{"title_en": …, "title_zh": …, "authors_html": …, "venue": …, "badge_en": "", "badge_zh": ""}`

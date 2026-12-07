@@ -40,6 +40,59 @@ def i18n(en, zh):
     return f'<span class="i18n"><span data-lang="en">{en}</span><span data-lang="zh">{zh}</span></span>'
 
 
+def norm_research(it):
+    """research 允许单个 slug 或 slug 列表；统一成空格分隔的字符串（页面筛选按空格切分）。"""
+    r = it.get("research")
+    if isinstance(r, list):
+        r = " ".join(r)
+    return (r or "").strip()
+
+
+def validate(data):
+    """筛选相关字段的硬性校验：任何一项不合格都直接报错，避免论文在页面上被“筛不出来”。"""
+    problems = []
+    warnings = []
+    research_slugs = [o["slug"] for o in data["research_options"]]
+    keyword_slugs = [o["slug"] for o in data["keyword_options"]]
+    seen_ids = set()
+    for n, it in enumerate(data["items"], start=1):
+        label = it.get("id") or f"第{n}篇（{it.get('title_en', '')[:40]}）"
+        if not it.get("id"):
+            warnings.append(f"{label}: 没有 id（不影响列表，但新闻/外链无法用 #锚点 直达）")
+        elif it["id"] in seen_ids:
+            problems.append(f"{label}: id 重复")
+        else:
+            seen_ids.add(it["id"])
+        rlist = it["research"].split()
+        if not rlist:
+            problems.append(f"{label}: research 为空")
+        for s in rlist:
+            if s not in research_slugs:
+                problems.append(f"{label}: 研究方向「{s}」不在 research_options 里，筛选下拉永远选不到它")
+        for s in it.get("keywords", []):
+            if s not in keyword_slugs:
+                problems.append(f"{label}: 关键词「{s}」不在 keyword_options 里")
+        tag_slugs = [t.get("slug") for t in it.get("tags", [])]
+        if tag_slugs != it.get("keywords", []):
+            problems.append(f"{label}: tags 与 keywords 不一致（{'/'.join(tag_slugs)} vs {'/'.join(it.get('keywords', []))}）")
+    if problems:
+        raise SystemExit("publications.json 数据有问题：\n  - " + "\n  - ".join(problems))
+
+    for w in warnings:
+        print(f"[提示] {w}")
+
+    # 无人使用的筛选项：不报错，但提示（选中后列表为空，容易让读者误以为内容缺失）
+    used_r = {s for it in data["items"] for s in it["research"].split()}
+    used_k = {s for it in data["items"] for s in it.get("keywords", [])}
+    for title, slugs, used in (
+        ("研究方向", research_slugs, used_r),
+        ("关键词", keyword_slugs, used_k),
+    ):
+        dead = [s for s in slugs if s not in used]
+        if dead:
+            print(f"[提示] {title}下拉里这些项没有任何论文使用：{', '.join(dead)}")
+
+
 def build_items(items, empty_note):
     blocks = []
     for n, it in enumerate(items, start=1):
@@ -107,6 +160,9 @@ def main():
     check = "--check" in sys.argv
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items = data["items"]
+    for it in items:
+        it["research"] = norm_research(it)
+    validate(data)
     if "--from-git" in sys.argv:
         import subprocess
         out = subprocess.run(["git", "show", "HEAD:publications.html"], cwd=ROOT, capture_output=True)
