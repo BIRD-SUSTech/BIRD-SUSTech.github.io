@@ -8,14 +8,13 @@
       "id": "paper-nature-comm-2026",
       "year": "2026",
       "research": [
-        "suction-adhesion",
-        "humanoid-robotics"
+        "humanoid-robotics",
+        "artificial-joints"
       ],
       "keywords": [
-        "suction-adhesion",
         "superlubrication",
-        "humanoid-robotics",
-        "shoulder-joint"
+        "shoulder-joint",
+        "humanoid-robotics"
       ],
       "reveal_delay": 1,
       "url": "https://doi.org/10.1038/s41467-026-80347-5",
@@ -25,9 +24,9 @@
       "venue": "Nature Communications, 2026.",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
+          "slug": "artificial-joints",
+          "en": "Bionic Joints",
+          "zh": "仿生关节"
         },
         {
           "slug": "superlubrication",
@@ -35,21 +34,23 @@
           "zh": "超润滑"
         },
         {
-          "slug": "humanoid-robotics",
-          "en": "Humanoid Robotics",
-          "zh": "人形机器人"
-        },
-        {
           "slug": "shoulder-joint",
           "en": "Shoulder Joint",
           "zh": "肩关节"
+        },
+        {
+          "slug": "humanoid-robotics",
+          "en": "Hyper-Bionic Humanoid Robotics",
+          "zh": "超仿生人形机器人"
         }
       ]
     },
     {
       "id": "paper-smd-2026",
       "year": "2026",
-      "research": "artificial-joints",
+      "research": [
+        "artificial-joints"
+      ],
       "keywords": [
         "humanoid-robotics",
         "transmission",
@@ -63,9 +64,14 @@
       "venue": "Smart Materials and Devices, 3, 202653, 2026.",
       "tags": [
         {
+          "slug": "artificial-joints",
+          "en": "Bionic Joints",
+          "zh": "仿生关节"
+        },
+        {
           "slug": "humanoid-robotics",
-          "en": "Humanoid Robotics",
-          "zh": "人形机器人"
+          "en": "Hyper-Bionic Humanoid Robotics",
+          "zh": "超仿生人形机器人"
         },
         {
           "slug": "transmission",
@@ -82,10 +88,11 @@
     {
       "id": "paper-science-robotics-2025",
       "year": "2025",
-      "research": "suction-adhesion",
-      "keywords": [
-        "suction-adhesion",
+      "research": [
         "soft-robotics",
+        "suction-grasping"
+      ],
+      "keywords": [
         "physical-intelligence"
       ],
       "reveal_delay": 2,
@@ -96,14 +103,14 @@
       "venue": "Science Robotics, 10(102), eadr4264, 2025.",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
-        },
-        {
           "slug": "soft-robotics",
           "en": "Soft Robotics",
           "zh": "软体机器人"
+        },
+        {
+          "slug": "suction-grasping",
+          "en": "Suction Grasping",
+          "zh": "真空吸附抓取"
         },
         {
           "slug": "physical-intelligence",
@@ -115,9 +122,10 @@
     {
       "id": "paper-nature-comm-2024",
       "year": "2024",
-      "research": "suction-adhesion",
+      "research": [
+        "sliding-suction"
+      ],
       "keywords": [
-        "suction-adhesion",
         "climbing"
       ],
       "reveal_delay": 3,
@@ -128,9 +136,9 @@
       "venue": "Nature Communications, 15(1), 4038, 2024.",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
+          "slug": "sliding-suction",
+          "en": "Sliding Suction Adhesion",
+          "zh": "滑动真空吸附"
         },
         {
           "slug": "climbing",
@@ -142,9 +150,10 @@
     {
       "id": "paper-pnas-2024",
       "year": "2024",
-      "research": "suction-adhesion",
+      "research": [
+        "suction-grasping"
+      ],
       "keywords": [
-        "suction-adhesion",
         "gripping"
       ],
       "reveal_delay": 4,
@@ -155,9 +164,9 @@
       "venue": "Proceedings of the National Academy of Sciences, 121(16), e2314359121, 2024.",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
+          "slug": "suction-grasping",
+          "en": "Suction Grasping",
+          "zh": "真空吸附抓取"
         },
         {
           "slug": "gripping",
@@ -169,9 +178,10 @@
     {
       "id": "",
       "year": "2024",
-      "research": "general",
+      "research": [
+        "soft-robotics"
+      ],
       "keywords": [
-        "soft-robotics",
         "gripping",
         "variable-stiffness"
       ],
@@ -202,9 +212,10 @@
     {
       "id": "",
       "year": "2023",
-      "research": "suction-adhesion",
+      "research": [
+        "suction-grasping"
+      ],
       "keywords": [
-        "suction-adhesion",
         "gripping"
       ],
       "reveal_delay": 6,
@@ -215,9 +226,9 @@
       "venue": "IEEE Robotics and Automation Letters, 8(11), 7735-7742, 2023.",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
+          "slug": "suction-grasping",
+          "en": "Suction Grasping",
+          "zh": "真空吸附抓取"
         },
         {
           "slug": "gripping",
@@ -229,9 +240,10 @@
     {
       "id": "",
       "year": "2023",
-      "research": "general",
+      "research": [
+        "soft-robotics"
+      ],
       "keywords": [
-        "soft-robotics",
         "variable-stiffness"
       ],
       "reveal_delay": 7,
@@ -256,11 +268,10 @@
     {
       "id": "",
       "year": "2023",
-      "research": "suction-adhesion",
-      "keywords": [
-        "suction-adhesion",
-        "soft-robotics"
+      "research": [
+        "suction-grasping"
       ],
+      "keywords": [],
       "reveal_delay": 8,
       "url": "https://scholar.google.com/scholar?q=Hydrogel-actuated%20Soft%20Sucker%20with%20Mucus%20Secretion",
       "title_en": "Hydrogel-Actuated Soft Sucker with Mucus Secretion",
@@ -269,24 +280,20 @@
       "venue": "IEEE International Conference on Soft Robotics (RoboSoft), pp. 1-6, 2023.",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
-        },
-        {
-          "slug": "soft-robotics",
-          "en": "Soft Robotics",
-          "zh": "软体机器人"
+          "slug": "suction-grasping",
+          "en": "Suction Grasping",
+          "zh": "真空吸附抓取"
         }
       ]
     },
     {
       "id": "",
       "year": "2022",
-      "research": "suction-adhesion",
+      "research": [
+        "suction-grasping"
+      ],
       "keywords": [
-        "suction-adhesion",
-        "soft-robotics"
+        "gripping"
       ],
       "reveal_delay": 9,
       "url": "https://scholar.google.com/scholar?q=A%20Contact-triggered%20Adaptive%20Soft%20Suction%20Cup",
@@ -296,23 +303,25 @@
       "venue": "IEEE Robotics and Automation Letters, 7(2), 3600-3607, 2022. (With ICRA 2022 oral presentation)",
       "tags": [
         {
-          "slug": "suction-adhesion",
-          "en": "Suction Adhesion",
-          "zh": "真空吸附"
+          "slug": "suction-grasping",
+          "en": "Suction Grasping",
+          "zh": "真空吸附抓取"
         },
         {
-          "slug": "soft-robotics",
-          "en": "Soft Robotics",
-          "zh": "软体机器人"
+          "slug": "gripping",
+          "en": "Gripping",
+          "zh": "抓取"
         }
       ]
     },
     {
       "id": "",
       "year": "2021",
-      "research": "general",
+      "research": [
+        "general"
+      ],
       "keywords": [
-        "soft-robotics"
+        "bio-inspired-control"
       ],
       "reveal_delay": 10,
       "url": "https://scholar.google.com/scholar?q=Friction-driven%20three-foot%20robot%20inspired%20by%20snail%20movement",
@@ -322,28 +331,23 @@
       "venue": "IEEE International Conference on Robotics and Automation (ICRA), pp. 9820-9825, 2021.",
       "tags": [
         {
-          "slug": "soft-robotics",
-          "en": "Soft Robotics",
-          "zh": "软体机器人"
+          "slug": "bio-inspired-control",
+          "en": "Bio-inspired Control",
+          "zh": "生物启发控制"
         }
       ]
     }
   ],
   "research_options": [
     {
-      "slug": "suction-adhesion",
-      "en": "Suction Adhesion",
-      "zh": "真空吸附"
-    },
-    {
       "slug": "humanoid-robotics",
-      "en": "Humanoid Robotics",
-      "zh": "仿生人形机器人"
+      "en": "Hyper-Bionic Humanoid Robotics",
+      "zh": "超仿生人形机器人"
     },
     {
       "slug": "artificial-joints",
-      "en": "Artificial Joints",
-      "zh": "人工关节"
+      "en": "Bionic Joints",
+      "zh": "仿生关节"
     },
     {
       "slug": "artificial-muscles",
@@ -354,6 +358,26 @@
       "slug": "joint-muscle-control",
       "en": "Control of Joint-Muscle Complex",
       "zh": "关节肌肉复合体的控制"
+    },
+    {
+      "slug": "suction-adhesion",
+      "en": "Suction in Robotics",
+      "zh": "机器人真空吸附"
+    },
+    {
+      "slug": "sliding-suction",
+      "en": "Sliding Suction Adhesion",
+      "zh": "滑动真空吸附"
+    },
+    {
+      "slug": "suction-grasping",
+      "en": "Suction Grasping",
+      "zh": "真空吸附抓取"
+    },
+    {
+      "slug": "soft-robotics",
+      "en": "Soft Robotics",
+      "zh": "软体机器人"
     },
     {
       "slug": "general",
@@ -378,11 +402,6 @@
       "zh": "爬壁"
     },
     {
-      "slug": "cooperative-control",
-      "en": "Cooperative Control",
-      "zh": "协同控制"
-    },
-    {
       "slug": "gripping",
       "en": "Gripping",
       "zh": "抓取"
@@ -398,24 +417,9 @@
       "zh": "物理智能"
     },
     {
-      "slug": "rigid-flexible-coupling",
-      "en": "Rigid-Flexible Coupling",
-      "zh": "刚柔耦合"
-    },
-    {
       "slug": "shoulder-joint",
       "en": "Shoulder Joint",
       "zh": "肩关节"
-    },
-    {
-      "slug": "soft-robotics",
-      "en": "Soft Robotics",
-      "zh": "软体机器人"
-    },
-    {
-      "slug": "suction-adhesion",
-      "en": "Suction Adhesion",
-      "zh": "真空吸附"
     },
     {
       "slug": "superlubrication",

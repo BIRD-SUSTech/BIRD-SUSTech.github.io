@@ -29,6 +29,7 @@
 | `data/members.json` | **成员唯一数据源**（见第 4 节） |
 | `data/publications.json` | **论文唯一数据源**（见第 4 节） |
 | `data/news.json` | **新闻唯一数据源**（news.html 列表 + 首页 Latest News） |
+| `data/collaborators.json` | **合作网络唯一数据源**（首页 `#collaboration` 地图上的合作者） |
 | `tools/build_members.py` | 由数据源生成成员页与成员卡片区（`--check` 预演不写入） |
 | `tools/audit_members.py` | 核对数据源字段完整性（照片/双语/教育缺失） |
 | `tools/build_publications.py` | 生成 `publications.html` 的论文列表与三个筛选下拉（`--check` 预演） |
@@ -37,6 +38,8 @@
 | `tools/chrome.py` | **导航栏 / 页脚 / 二维码弹窗的唯一模板**（全站共用） |
 | `tools/build_chrome.py` | 把公共区块同步到 6 个主页面 |
 | `tools/build_news.py`、`tools/extract_news.py` | 新闻列表与首页卡片的生成 / 反向提取 |
+| `tools/build_collab.py` | 由 `data/collaborators.json` 生成首页「合作网络」地图区块（`--check` 预演） |
+| `tools/make_world_dots.py` | 生成合作地图**矢量**底图 `images/map/world-dots.svg`（**只在换底图时手动跑**，需联网或 `--input` 本地 geojson） |
 | `tools/inbox_ingest.py` | 解析 `inbox/` 里的成员 Word、归档并生成数据草稿（`--dry-run` 预演） |
 | `tools/publish.ps1` | **由用户本人运行**的一键发布脚本（规范化换行 + 提交 + 推送 + 管理员话术） |
 | `tools/sync.ps1` | 同步 main（PowerShell 版，转调 `sync.sh`）；`sync.sh --auto` 为助手在任务开始时调用的安全自动模式 |
@@ -67,6 +70,8 @@ members/*.html  +  people.html 的成员卡片区
 - 生成器锚点：`people.html` 中的 `<div class="member-grid">…</div>` 区块（整个区块由生成器替换，勿手工编辑）
 - `publications.html` 的**论文列表与筛选下拉**由 `data/publications.json` 生成（锚点 `<!-- PUBLICATIONS:START --> … <!-- PUBLICATIONS:END -->`），页面其余部分手工维护
 - `news.html` 的新闻列表与 `index.html` 首页 Latest News 由 `data/news.json` 生成（改新闻只改数据源）
+- `index.html` 的「合作网络」地图区块由 `data/collaborators.json` 生成（锚点 `<!-- COLLAB:START --> … <!-- COLLAB:END -->`），
+  区块内的卡片/圆点/弧线/移动端列表**全部由生成器产出，勿手工编辑**；区块外壳（标题、CSS、JS）手工维护
 - 导航栏 / 页脚 / 二维码弹窗由 `tools/chrome.py` 统一提供（改一处 → 全站同步）
 - 其余部分（index 的 About/论文轮播、research、join）目前仍是手工维护
 
@@ -113,9 +118,20 @@ members/*.html  +  people.html 的成员卡片区
      （例：SMD 卷期写作 2027;3:202653、online 发表 2026-11-09 → `year: "2026"`，venue `… 3, 202653, 2026.`）
    - 出现新关键词：同时补进 `keyword_options`（筛选下拉与标签共用）
    - `research` **可多值**：空格分隔的多个 slug 或 JSON 数组（生成器统一转成空格串），
-     如 `"suction-adhesion humanoid-robotics"`；关键词里出现方向级 slug（如 `humanoid-robotics`）时**必须**同时写进
-     `research`，否则该方向筛选会漏掉这篇（`check_site.py` 会报错）。「仿生人形机器人」筛选在前端自动合并
+     如 `"humanoid-robotics artificial-joints"`；关键词里出现方向级 slug（如 `humanoid-robotics`）时**必须**同时写进
+     `research`，否则该方向筛选会漏掉这篇（`check_site.py` 会报错）。「超仿生人形机器人」筛选在前端自动合并
      `artificial-joints` / `artificial-muscles` / `joint-muscle-control` 三个子方向
+   - **研究方向词表**（顺序与命名已定稿，改之前先问用户）：`humanoid-robotics` 超仿生人形机器人（上级）·
+     `artificial-joints` 仿生关节 · `artificial-muscles` 人工肌肉 · `joint-muscle-control` 关节肌肉复合体的控制 ·
+     `suction-adhesion` 机器人真空吸附（上级）· `sliding-suction` 滑动真空吸附 · `suction-grasping` 真空吸附抓取 ·
+     `soft-robotics` 软体机器人 · `general` 其他
+   - **两个上级方向**（前端会合并各自子方向，本身不直接挂论文，`check_site.py` / `build_publications.py` 的空选项提示已排除）：
+     超仿生人形机器人 → 仿生关节 / 人工肌肉 / 关节肌肉复合体的控制；机器人真空吸附 → 滑动真空吸附 / 真空吸附抓取 / 软体机器人。
+     改动合并关系要同时改三处：`publications.html` 的 `researchParents`、`check_site.py` 的 `PARENT_CHILDREN`、
+     `build_publications.py` 的 `PARENT_KEYS`
+   - **标签可以是关键词，也可以是研究方向**：`tags` 里放研究方向 slug 时，生成器自动链到 `?research=`，
+     该 slug 不写进 `keywords`（研究方向名不再重复做成关键词）；此时必须保证它出现在该篇的 `research` 里
+   - **关键词优先用研究方向的词**：能落到某个方向的说法就用方向名，不要另造近义词（这条已写进 HOWTO 2.7）
 4. **同步成员个人页**
    - 对每位匹配到的成员，在 `data/members.json` 的 `publications` 数组追加：
      `{"title_en": …, "title_zh": …, "authors_html": …, "venue": …, "badge_en": "", "badge_zh": ""}`
@@ -151,6 +167,31 @@ members/*.html  +  people.html 的成员卡片区
 
 ### G. 其他页面改动（research、join 等手工页面）
 直接编辑对应文件；全站性改动注意逐页同步（或用脚本批量处理）。
+
+### H. 更新合作网络地图（首页 `#collaboration`）
+1. 只改 `data/collaborators.json`：`people` 数组里每人一条（`id` / `name_*` / `title_*` / `org_*` / `city_*` /
+   `lat` / `lon` / `tags`），留 `"lab": true` 的那条是本部点（必须有且只有一条）。
+   卡片上只显示 **姓名 / 职称 / 单位 / 方向标签**；`city_*` 只进无障碍标签，弹窗里不显示城市，也没有备注行
+2. 坐标填**真实经纬度**，不要填像素；落点由等距圆柱投影算出。裁切范围是纬度 78°~-55°，超出会报错
+3. **合并只看 region**：只有 `region` 相同（如都在 `UK`）且落点距离 < 12 个单位（≈4.3°）才合并成一个点；
+   **不同 region 永不合并**（香港 `HK` 与大陆 `CN` 在这个比例尺下重合，也必须是两个点）
+4. 不同 region 但落点确实重合时，只把非本部的一方在**屏幕上**挪几个像素（`--dx/--dy`，恒定像素、不随缩放放大），
+   经纬度不动——属于「挪到相邻像素」的容差，不是改地理
+5. **本部只做一个标记**：生成的是 `<div class="collab-dot is-lab is-static">`（**深色小方块 + 📍 标签**，与合作者的橙色圆点区分开，
+   没有任何脉冲或悬停反馈），不弹窗、不响应鼠标、不进 Tab 顺序
+6. **名字**：中文姓名填 `name_zh`；非中文姓名加 `"name_latin": true` 且**不填 `name_zh`**，
+   中英文模式都显示英文名，不要音译
+7. `tags` 是对外展示的合作方向（中英成对，如 `{"en": "Soft Robotics", "zh": "软体机器人"}`）
+8. 运行 `python tools/build_collab.py`（`--check` 只预演），再跑 `python tools/check_site.py`
+9. 底图 `images/map/world-dots.svg`（矢量，虚线压缩）平时不用动；要换风格/密度才跑 `tools/make_world_dots.py`
+   （`--step` 控制网格度数、`--ratio` 控制点的相对大小；需联网下载 Natural Earth 数据，
+   网络不稳时先 `--input <本地 geojson>`）
+
+> 交互说明：地图支持拖拽平移、滚轮缩放（`index.html` 里 `WHEEL_ALWAYS` 控制是否需按 Ctrl/⌘）、
+> 悬停出卡片并绘出「深圳 → 该点」的弧线；≤767px 时卡片改成地图下方的常驻列表。
+>
+> **缩放实现（别改回 transform）**：底图与弧线层是「改 width/height/left/top」来缩放，圆点按比例换算成像素定位；
+> 不要用 CSS `transform: scale()`——那会让浏览器先把图层按 1 倍栅格化再拉伸，连矢量底图也会变糊。
 
 ## 6. `data/members.json` 字段
 
@@ -211,6 +252,8 @@ members/*.html  +  people.html 的成员卡片区
 - 全站自检：`tools/check_site.py`
 - 同步公共区块：`tools/build_chrome.py`
 - 生成新闻：`tools/build_news.py`
+- 生成合作网络地图：`tools/build_collab.py`（加 `--check` 只预演）
+- 重做地图底图：`tools/make_world_dots.py`（换风格时才跑，需联网）
 - 解析 inbox 材料：`tools/inbox_ingest.py`（`--dry-run` 预演）
 - 一键发布（**由用户运行**）：`tools/publish.ps1`
 - 统一换行：`tools/normalize_eol.py`

@@ -754,7 +754,7 @@
         .news {
             background: var(--color-bg);
             padding-bottom: 80px !important;
-            margin-bottom: 80px;
+            margin-bottom: 0;
         }
         .news-grid {
             display: grid;
@@ -910,6 +910,329 @@
             background: var(--color-primary);
             color: #FFFFFF;
             transform: scale(1.04);
+        }
+
+        /* ===== Collaboration 合作网络地图 ===== */
+        .collab {
+            background: var(--color-card);
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+        }
+        .collab-map-wrap {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .collab-map {
+            position: relative;
+        }
+        .collab-viewport {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1000 / 369;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            background: #FFFFFF;
+            cursor: grab;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .collab-viewport.is-dragging {
+            cursor: grabbing;
+        }
+        /* 底图与弧线层：尺寸由 JS 按缩放重设（不用 transform，避免栅格化后被拉伸变糊） */
+        .collab-land {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: url(images/map/world-dots.svg) 0 0 / 100% 100% no-repeat;
+            pointer-events: none;
+        }
+        .collab-arcs {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        .collab-arc {
+            fill: none;
+            stroke: var(--color-primary);
+            stroke-width: var(--arc-w, 2.4);
+            stroke-linecap: round;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            opacity: 0;
+            transition: opacity 0.28s ease, stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .collab-arc.on {
+            opacity: 0.55;
+            stroke-dashoffset: 0;
+        }
+
+        /* 标记点：反缩放，任何缩放级别下都保持同样大小 */
+        .collab-dot {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, 0px));
+        }
+        .collab-dot::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 9px;
+            height: 9px;
+            margin: -4.5px 0 0 -4.5px;
+            border-radius: 50%;
+            background: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(232, 93, 4, 0.16);
+            transition: width 0.18s, height 0.18s, margin 0.18s,
+                background 0.18s, box-shadow 0.18s;
+        }
+        .collab-dot:hover::before,
+        .collab-dot:focus-visible::before,
+        .collab-dot.is-active::before {
+            width: 13px;
+            height: 13px;
+            margin: -6.5px 0 0 -6.5px;
+            background: var(--color-primary-dark);
+            box-shadow: 0 0 0 5px rgba(232, 93, 4, 0.18);
+        }
+        .collab-dot:focus-visible {
+            outline: none;
+        }
+        /* 本部：只做标记，不响应鼠标、不弹窗 */
+        .collab-dot.is-static {
+            cursor: default;
+            pointer-events: none;
+        }
+        /* 本部：黄色五角星（与橙色圆点区分开），表示「这里是本室，不可点」 */
+        .collab-dot.is-lab::before {
+            width: 17px;
+            height: 17px;
+            margin: -8.5px 0 0 -8.5px;
+            border-radius: 0;
+            background: #C98A22;            /* 金色描边 */
+            box-shadow: none;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+        .collab-dot.is-lab::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 13px;
+            height: 13px;
+            margin: -6.5px 0 0 -6.5px;
+            background: var(--color-accent);  /* 品黄五角星 */
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            pointer-events: none;
+        }
+        /* 本部标签：放在五角星右侧的空白海面上，避免被误认成旁边的机构 */
+        .collab-dotlabel {
+            position: absolute;
+            left: calc(100% + 6px);
+            top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            font-size: 0.72rem;
+            color: var(--color-text-light);
+            letter-spacing: 0.01em;
+            pointer-events: none;
+        }
+        /* 合并点上的人数角标 */
+        .collab-count {
+            position: absolute;
+            top: -4px;
+            right: -6px;
+            min-width: 15px;
+            height: 15px;
+            padding: 0 3px;
+            border-radius: 20px;
+            background: var(--color-primary);
+            color: #FFFFFF;
+            font-size: 9px;
+            font-weight: 600;
+            line-height: 15px;
+            text-align: center;
+            box-shadow: 0 0 0 2px #FFFFFF;
+            pointer-events: none;
+        }
+
+        /* 悬浮卡片 */
+        .collab-tip {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 268px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            visibility: hidden;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .collab-tip.show {
+            visibility: visible;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .collab .cc-name {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .collab .cc-name strong {
+            font-size: 0.95rem;
+            color: var(--color-text);
+            font-weight: 600;
+        }
+        .collab .cc-name em {
+            font-style: normal;
+            font-size: 0.68rem;
+            color: var(--color-primary);
+            background: var(--color-primary-light);
+            padding: 1px 8px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+        .collab .cc-org {
+            font-size: 0.8rem;
+            color: var(--color-text-secondary);
+        }
+        .collab .cc-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 9px;
+        }
+        .collab .cc-tags span {
+            font-size: 0.7rem;
+            color: var(--color-primary-dark);
+            background: var(--color-accent-light);
+            padding: 2px 9px;
+            border-radius: 20px;
+        }
+        /* 同一个点合并了多位合作者时，人与人之间加分隔 */
+        .collab .cc-person + .cc-person {
+            margin-top: 11px;
+            padding-top: 11px;
+            border-top: 1px dashed var(--color-border);
+        }
+
+        /* 缩放控件 & 操作提示 */
+        .collab-tools {
+            position: absolute;
+            right: 12px;
+            bottom: 12px;
+            display: flex;
+            gap: 6px;
+        }
+        .collab-zoom {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--color-text-secondary);
+            font-size: 1rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .collab-zoom:hover {
+            color: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+        .collab-hint {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+            padding: 3px 10px;
+            font-size: 0.7rem;
+            color: var(--color-text-light);
+            background: rgba(255, 255, 255, 0.86);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+
+        /* 移动端常驻列表（触屏没有 hover，信息不能只靠悬停） */
+        .collab-list {
+            display: none;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin: 20px 0 0;
+            padding: 0;
+            list-style: none;
+        }
+        .collab-list-item {
+            padding: 14px 16px;
+            background: var(--color-bg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-sm);
+        }
+        @media (max-width: 767px) {
+            .collab-list {
+                display: grid;
+            }
+            .collab-hint {
+                display: none;
+            }
+            .collab-tip {
+                width: 236px;
+            }
+            /* 本部：黄色五角星（与橙色圆点区分开），表示「这里是本室，不可点」 */
+        .collab-dot.is-lab::before {
+            width: 17px;
+            height: 17px;
+            margin: -8.5px 0 0 -8.5px;
+            border-radius: 0;
+            background: #C98A22;            /* 金色描边 */
+            box-shadow: none;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+        }
+        .collab-dot.is-lab::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 13px;
+            height: 13px;
+            margin: -6.5px 0 0 -6.5px;
+            background: var(--color-accent);  /* 品黄五角星 */
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            pointer-events: none;
+        }
+        .collab-dotlabel {
+                font-size: 0.66rem;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .collab-arc,
+            .collab-tip {
+                transition: none;
+            }
         }
 
         /* ===== Footer ===== */
@@ -1243,7 +1566,7 @@
         <div class="container">
             <div class="section-header reveal">
                 <span class="overline">About</span>
-                <h2>About <span class="accent">BIRD</span> Lab</h2>
+                <h2><span class="i18n"><span data-lang="en">About <span class="accent">BIRD</span> Lab</span><span data-lang="zh">关于 <span class="accent">BIRD</span> Lab</span></span></h2>
                 <p><span class="i18n"><span data-lang="en">Bioinspired intelligence · Robot design · Interdisciplinary innovation</span><span data-lang="zh">仿生智能 · 机器人设计 · 交叉创新</span></span></p>
             </div>
 
@@ -1254,12 +1577,12 @@
                         <span class="i18n"><span data-lang="en"><strong>The Bioinspired Intelligent Robotic Design Lab (BIRD Lab)</strong> at Southern University of Science and Technology is dedicated to drawing inspiration from biological systems — not just mimicking their forms, but embedding their essential operational logic into the core of robotic systems.</span><span data-lang="zh"><strong>南方科技大学仿生智能机器人设计实验室（BIRD Lab）</strong>致力于从生物系统中汲取灵感——不只是模仿生物形态，而是将其本质运行逻辑嵌入机器人系统的核心。</span></span>
                     </p>
                     <p>
-                        <span class="i18n"><span data-lang="en">We integrate mechanical engineering, control theory, artificial intelligence and materials science, focusing on <strong>suction adhesion mechanisms in robotics</strong>, <strong>biomimetic humanoid robotic systems</strong>, and <strong>soft robotics</strong>, providing innovative solutions for next-generation compliant, flexible, human-like humanoid robots, as well as healthcare, livelihood and underwater special operations.</span><span data-lang="zh">我们融合机械工程、控制理论、人工智能与材料科学，聚焦于<strong>机器人真空吸附机制</strong>、<strong>仿生人形机器人系统</strong>与<strong>软体机器人</strong>等前沿方向，为下一代柔顺、灵活、拟人的人形机器人，以及医疗、民生、水下特种作业等领域提供创新解决方案。</span></span>
+                        <span class="i18n"><span data-lang="en">We integrate mechanical engineering, control theory, artificial intelligence and materials science, with three focal directions: <strong>bioinspired suction adhesion</strong>, <strong>hyper-bionic humanoid robotic systems</strong> and <strong>medical-engineering integration</strong>. Together they deliver compliant, agile and human-like robotic solutions for next-generation humanoids, clinical rehabilitation, service robotics and underwater special operations.</span><span data-lang="zh">我们融合机械工程、控制理论、人工智能与材料科学，聚焦<strong>机器人真空吸附机制</strong>、<strong>超仿生人形机器人系统</strong>与<strong>医工交叉</strong>三大方向，为下一代柔顺、灵活、拟人的人形机器人，以及临床康复、民生服务与水下特种作业等场景提供创新解决方案。</span></span>
                     </p>
                     <div class="tag-list">
                         <span><span class="i18n"><span data-lang="en">🤖 Suction Adhesion</span><span data-lang="zh">🤖 真空吸附</span></span></span>
-                        <span><span class="i18n"><span data-lang="en">⚙️ Humanoid Robotics</span><span data-lang="zh">⚙️ 仿生人形机器人</span></span></span>
-                        <span><span class="i18n"><span data-lang="en">🧠 Soft Robotics</span><span data-lang="zh">🧠 软体机器人</span></span></span>
+                        <span><span class="i18n"><span data-lang="en">⚙️ Hyper-Bionic Humanoid Robotics</span><span data-lang="zh">⚙️ 超仿生人形机器人</span></span></span>
+                        <span><span class="i18n"><span data-lang="en">🩺 Medical-Engineering Integration</span><span data-lang="zh">🩺 医工交叉</span></span></span>
                         <span><span class="i18n"><span data-lang="en">🌿 Bioinspired Design</span><span data-lang="zh">🌿 仿生设计</span></span></span>
                     </div>
                 </div>
@@ -1290,7 +1613,7 @@
             <div class="section-header reveal">
                 <span class="overline">Updates</span>
                 <div class="news-title-row">
-                    <h2>Latest <span class="accent">News</span></h2>
+                    <h2><span class="i18n"><span data-lang="en">Latest <span class="accent">News</span></span><span data-lang="zh">最新<span class="accent">消息</span></span></span></h2>
                     <a href="news.html" class="btn news-viewall"><span class="i18n"><span data-lang="en">View All →</span><span data-lang="zh">查看全部 →</span></span></a>
                 </div>
                 <p><span class="i18n"><span data-lang="en">Lab updates · Research highlights · Academic activities</span><span data-lang="zh">实验室动态 · 研究成果 · 学术活动</span></span></p>
@@ -1402,6 +1725,199 @@
                 </article>
                         <!-- HOME_NEWS:END -->
 
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Collaboration ===== -->
+    <section class="collab" id="collaboration">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="overline">Collaboration</span>
+                <h2><span class="i18n"><span data-lang="en">Collaboration <span class="accent">Network</span></span><span data-lang="zh">合作<span class="accent">网络</span></span></span></h2>
+                <p><span class="i18n"><span data-lang="en">Joint research · student exchange · co-authored work</span><span data-lang="zh">联合研究 · 学生互访 · 共同成果</span></span></p>
+            </div>
+
+            <div class="collab-map-wrap reveal reveal-delay-1">
+<!-- COLLAB:START （由 tools/build_collab.py 生成，勿手工编辑） -->
+            <div class="collab-map" id="collabMap">
+                <div class="collab-viewport" id="collabViewport">
+                    <div class="collab-land" aria-hidden="true"></div>
+                    <svg class="collab-arcs" viewBox="0 0 1000 369" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        <path class="collab-arc" data-i="rossiter-bristol" pathLength="1" d="M816.7,153.7 Q668.7,62.2 495.1,73.6" />
+                        <path class="collab-arc" data-i="xie-dongxing-xiangya" pathLength="1" d="M816.7,153.7 Q817.7,145.5 813.8,138.1" />
+                        <path class="collab-arc" data-i="li-xueai-hit" pathLength="1" d="M816.7,153.7 Q824.0,116.0 851.8,89.5" />
+                    </svg>
+                    <div class="collab-dot is-lab is-static" data-i="bird-lab" style="left:81.67%;top:41.66%" role="img" aria-label="BIRD Lab · SUSTech, Southern University of Science and Technology, Shenzhen, China / BIRD Lab · 南方科技大学，南方科技大学">
+                        <span class="collab-dotlabel">BIRD Lab</span>
+                    </div>
+                    <button class="collab-dot" type="button" data-i="rossiter-bristol" style="left:49.51%;top:19.94%" aria-label="Jonathan Rossiter, University of Bristol, Bristol, UK | Andrew Conn, University of Bristol, Bristol, UK | Thomas George Thuruthel, University College London, London, UK / Jonathan Rossiter，布里斯托大学；Andrew Conn，布里斯托大学；Thomas George Thuruthel，伦敦大学学院">
+                        <span class="collab-count" aria-hidden="true">3</span>
+                    </button>
+                    <button class="collab-dot" type="button" data-i="xie-dongxing-xiangya" style="left:81.38%;top:37.44%" aria-label="Dongxing Xie, Xiangya Hospital, Central South University, Changsha, China / 谢东兴，中南大学湘雅医院">
+                    </button>
+                    <button class="collab-dot" type="button" data-i="li-xueai-hit" style="left:85.18%;top:24.25%" aria-label="Xueai Li, Harbin Institute of Technology, Harbin, China / 李雪皑，哈尔滨工业大学">
+                    </button>
+                    <button class="collab-dot" type="button" data-i="yang-chenguang-polyu" style="left:81.72%;top:41.88%;--dx:5.4px;--dy:8.5px" aria-label="Chenguang Yang, The Hong Kong Polytechnic University, Hong Kong, China / 杨辰光，香港理工大学">
+                    </button>
+                </div>
+                <div class="collab-tip" id="collabTip" role="tooltip" aria-hidden="true"></div>
+                <div class="collab-tools">
+                    <button class="collab-zoom" type="button" data-zoom="in" aria-label="Zoom in / 放大">+</button>
+                    <button class="collab-zoom" type="button" data-zoom="out" aria-label="Zoom out / 缩小">−</button>
+                    <button class="collab-zoom" type="button" data-zoom="reset" aria-label="Reset view / 复位">⟲</button>
+                </div>
+                <div class="collab-hint"><span class="i18n"><span data-lang="en">Drag to pan · Scroll to zoom</span><span data-lang="zh">拖拽平移 · 滚轮缩放</span></span></div>
+                <div class="collab-data" hidden>
+                    <div class="collab-card" data-i="rossiter-bristol">
+                        <div class="cc-person">
+                            <div class="cc-name">
+                                <strong>Jonathan Rossiter</strong>
+                                <em><span class="i18n"><span data-lang="en">Professor</span><span data-lang="zh">教授</span></span></em>
+                            </div>
+                            <div class="cc-org"><span class="i18n"><span data-lang="en">University of Bristol</span><span data-lang="zh">布里斯托大学</span></span></div>
+                            <div class="cc-tags">
+                                <span><span class="i18n"><span data-lang="en">Artificial Muscles</span><span data-lang="zh">人工肌肉</span></span></span>
+                                <span><span class="i18n"><span data-lang="en">Bionic Joints</span><span data-lang="zh">仿生关节</span></span></span>
+                            </div>
+                        </div>
+                        <div class="cc-person">
+                            <div class="cc-name">
+                                <strong>Andrew Conn</strong>
+                                <em><span class="i18n"><span data-lang="en">Professor</span><span data-lang="zh">教授</span></span></em>
+                            </div>
+                            <div class="cc-org"><span class="i18n"><span data-lang="en">University of Bristol</span><span data-lang="zh">布里斯托大学</span></span></div>
+                            <div class="cc-tags">
+                                <span><span class="i18n"><span data-lang="en">Soft Robotics</span><span data-lang="zh">软体机器人</span></span></span>
+                            </div>
+                        </div>
+                        <div class="cc-person">
+                            <div class="cc-name">
+                                <strong>Thomas George Thuruthel</strong>
+                                <em><span class="i18n"><span data-lang="en">Associate Professor</span><span data-lang="zh">副教授</span></span></em>
+                            </div>
+                            <div class="cc-org"><span class="i18n"><span data-lang="en">University College London</span><span data-lang="zh">伦敦大学学院</span></span></div>
+                            <div class="cc-tags">
+                                <span><span class="i18n"><span data-lang="en">Sensing &amp; Control</span><span data-lang="zh">感知与控制</span></span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="collab-card" data-i="xie-dongxing-xiangya">
+                        <div class="cc-person">
+                            <div class="cc-name">
+                                <strong><span class="i18n"><span data-lang="en">Dongxing Xie</span><span data-lang="zh">谢东兴</span></span></strong>
+                                <em><span class="i18n"><span data-lang="en">Associate Professor</span><span data-lang="zh">副教授</span></span></em>
+                            </div>
+                            <div class="cc-org"><span class="i18n"><span data-lang="en">Xiangya Hospital, Central South University</span><span data-lang="zh">中南大学湘雅医院</span></span></div>
+                            <div class="cc-tags">
+                                <span><span class="i18n"><span data-lang="en">Clinical Translation</span><span data-lang="zh">医工交叉</span></span></span>
+                                <span><span class="i18n"><span data-lang="en">Human Biomechanics</span><span data-lang="zh">人体机制</span></span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="collab-card" data-i="li-xueai-hit">
+                        <div class="cc-person">
+                            <div class="cc-name">
+                                <strong><span class="i18n"><span data-lang="en">Xueai Li</span><span data-lang="zh">李雪皑</span></span></strong>
+                                <em><span class="i18n"><span data-lang="en">Associate Professor</span><span data-lang="zh">副教授</span></span></em>
+                            </div>
+                            <div class="cc-org"><span class="i18n"><span data-lang="en">Harbin Institute of Technology</span><span data-lang="zh">哈尔滨工业大学</span></span></div>
+                            <div class="cc-tags">
+                                <span><span class="i18n"><span data-lang="en">Bionic Joints</span><span data-lang="zh">仿生关节</span></span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="collab-card" data-i="yang-chenguang-polyu">
+                        <div class="cc-person">
+                            <div class="cc-name">
+                                <strong><span class="i18n"><span data-lang="en">Chenguang Yang</span><span data-lang="zh">杨辰光</span></span></strong>
+                                <em><span class="i18n"><span data-lang="en">Professor</span><span data-lang="zh">教授</span></span></em>
+                            </div>
+                            <div class="cc-org"><span class="i18n"><span data-lang="en">The Hong Kong Polytechnic University</span><span data-lang="zh">香港理工大学</span></span></div>
+                            <div class="cc-tags">
+                                <span><span class="i18n"><span data-lang="en">Robot Control</span><span data-lang="zh">机器人控制</span></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <ul class="collab-list">
+                <li class="collab-list-item">
+                    <div class="cc-person">
+                        <div class="cc-name">
+                            <strong>Jonathan Rossiter</strong>
+                            <em><span class="i18n"><span data-lang="en">Professor</span><span data-lang="zh">教授</span></span></em>
+                        </div>
+                        <div class="cc-org"><span class="i18n"><span data-lang="en">University of Bristol</span><span data-lang="zh">布里斯托大学</span></span></div>
+                        <div class="cc-tags">
+                            <span><span class="i18n"><span data-lang="en">Artificial Muscles</span><span data-lang="zh">人工肌肉</span></span></span>
+                            <span><span class="i18n"><span data-lang="en">Bionic Joints</span><span data-lang="zh">仿生关节</span></span></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="collab-list-item">
+                    <div class="cc-person">
+                        <div class="cc-name">
+                            <strong>Andrew Conn</strong>
+                            <em><span class="i18n"><span data-lang="en">Professor</span><span data-lang="zh">教授</span></span></em>
+                        </div>
+                        <div class="cc-org"><span class="i18n"><span data-lang="en">University of Bristol</span><span data-lang="zh">布里斯托大学</span></span></div>
+                        <div class="cc-tags">
+                            <span><span class="i18n"><span data-lang="en">Soft Robotics</span><span data-lang="zh">软体机器人</span></span></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="collab-list-item">
+                    <div class="cc-person">
+                        <div class="cc-name">
+                            <strong>Thomas George Thuruthel</strong>
+                            <em><span class="i18n"><span data-lang="en">Associate Professor</span><span data-lang="zh">副教授</span></span></em>
+                        </div>
+                        <div class="cc-org"><span class="i18n"><span data-lang="en">University College London</span><span data-lang="zh">伦敦大学学院</span></span></div>
+                        <div class="cc-tags">
+                            <span><span class="i18n"><span data-lang="en">Sensing &amp; Control</span><span data-lang="zh">感知与控制</span></span></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="collab-list-item">
+                    <div class="cc-person">
+                        <div class="cc-name">
+                            <strong><span class="i18n"><span data-lang="en">Dongxing Xie</span><span data-lang="zh">谢东兴</span></span></strong>
+                            <em><span class="i18n"><span data-lang="en">Associate Professor</span><span data-lang="zh">副教授</span></span></em>
+                        </div>
+                        <div class="cc-org"><span class="i18n"><span data-lang="en">Xiangya Hospital, Central South University</span><span data-lang="zh">中南大学湘雅医院</span></span></div>
+                        <div class="cc-tags">
+                            <span><span class="i18n"><span data-lang="en">Clinical Translation</span><span data-lang="zh">医工交叉</span></span></span>
+                            <span><span class="i18n"><span data-lang="en">Human Biomechanics</span><span data-lang="zh">人体机制</span></span></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="collab-list-item">
+                    <div class="cc-person">
+                        <div class="cc-name">
+                            <strong><span class="i18n"><span data-lang="en">Xueai Li</span><span data-lang="zh">李雪皑</span></span></strong>
+                            <em><span class="i18n"><span data-lang="en">Associate Professor</span><span data-lang="zh">副教授</span></span></em>
+                        </div>
+                        <div class="cc-org"><span class="i18n"><span data-lang="en">Harbin Institute of Technology</span><span data-lang="zh">哈尔滨工业大学</span></span></div>
+                        <div class="cc-tags">
+                            <span><span class="i18n"><span data-lang="en">Bionic Joints</span><span data-lang="zh">仿生关节</span></span></span>
+                        </div>
+                    </div>
+                </li>
+                <li class="collab-list-item">
+                    <div class="cc-person">
+                        <div class="cc-name">
+                            <strong><span class="i18n"><span data-lang="en">Chenguang Yang</span><span data-lang="zh">杨辰光</span></span></strong>
+                            <em><span class="i18n"><span data-lang="en">Professor</span><span data-lang="zh">教授</span></span></em>
+                        </div>
+                        <div class="cc-org"><span class="i18n"><span data-lang="en">The Hong Kong Polytechnic University</span><span data-lang="zh">香港理工大学</span></span></div>
+                        <div class="cc-tags">
+                            <span><span class="i18n"><span data-lang="en">Robot Control</span><span data-lang="zh">机器人控制</span></span></span>
+                        </div>
+                    </div>
+                </li>
+            </ul>
+            <!-- COLLAB:END -->
             </div>
         </div>
     </section>
@@ -1580,6 +2096,299 @@
                 });
             }
 
+        })();
+    </script>
+
+    <!-- ===== 合作网络地图：拖拽平移 / 滚轮缩放 / 悬停卡片 + 弧线 ===== -->
+    <script>
+        (function () {
+            'use strict';
+
+            var map = document.getElementById('collabMap');
+            if (!map) return;
+            var viewport = document.getElementById('collabViewport');
+            var land = viewport.querySelector('.collab-land');
+            var arcs = viewport.querySelector('.collab-arcs');
+            var tip = document.getElementById('collabTip');
+            var arcNodes = viewport.querySelectorAll('.collab-arc');
+            var dotNodes = viewport.querySelectorAll('.collab-dot');
+
+            // 点的位置以「占地图的比例」记住，渲染时换算成像素
+            var dotX = [];
+            var dotY = [];
+            for (var n0 = 0; n0 < dotNodes.length; n0++) {
+                dotX.push(parseFloat(dotNodes[n0].style.left) / 100);
+                dotY.push(parseFloat(dotNodes[n0].style.top) / 100);
+            }
+
+            var cards = {};
+            var dataNodes = map.querySelectorAll('.collab-data .collab-card');
+            for (var d = 0; d < dataNodes.length; d++) {
+                cards[dataNodes[d].getAttribute('data-i')] = dataNodes[d];
+            }
+
+            var MAX_K = 4;
+            var view = { k: 1, tx: 0, ty: 0 };
+            var activeId = null;
+            var activeDot = null;
+            var pinnedDot = null;
+
+            // ---- 视图 ----
+            function clampView() {
+                var w = viewport.clientWidth;
+                var h = viewport.clientHeight;
+                if (view.k < 1) view.k = 1;
+                if (view.k > MAX_K) view.k = MAX_K;
+                var minX = w - w * view.k;
+                var minY = h - h * view.k;
+                if (view.tx > 0) view.tx = 0;
+                if (view.tx < minX) view.tx = minX;
+                if (view.ty > 0) view.ty = 0;
+                if (view.ty < minY) view.ty = minY;
+            }
+
+            // 缩放靠「改尺寸 + 改坐标」而不是 CSS transform：
+            // transform 会让浏览器把图层按 1 倍栅格化后拉伸，矢量底图也会糊。
+            function applyView() {
+                clampView();
+                var w = viewport.clientWidth;
+                var h = viewport.clientHeight;
+                var sw = Math.round(w * view.k);
+                var sh = Math.round(h * view.k);
+                var tx = Math.round(view.tx);
+                var ty = Math.round(view.ty);
+
+                land.style.width = sw + 'px';
+                land.style.height = sh + 'px';
+                land.style.left = tx + 'px';
+                land.style.top = ty + 'px';
+
+                arcs.style.width = sw + 'px';
+                arcs.style.height = sh + 'px';
+                arcs.style.left = tx + 'px';
+                arcs.style.top = ty + 'px';
+                arcs.style.setProperty('--arc-w', String(2.4 / view.k));
+                for (var i = 0; i < dotNodes.length; i++) {
+                    dotNodes[i].style.left = (dotX[i] * sw + tx) + 'px';
+                    dotNodes[i].style.top = (dotY[i] * sh + ty) + 'px';
+                }
+
+                if (activeId) positionTip(activeDot);
+            }
+
+            function zoomAt(px, py, factor) {
+                var k2 = view.k * factor;
+                if (k2 < 1) k2 = 1;
+                if (k2 > MAX_K) k2 = MAX_K;
+                var ratio = k2 / view.k;
+                view.tx = px - (px - view.tx) * ratio;
+                view.ty = py - (py - view.ty) * ratio;
+                view.k = k2;
+                applyView();
+            }
+
+            // 滚轮缩放。改成 false 后需按住 Ctrl/Cmd 才缩放（避免地图吃掉页面的滚轮）
+            var WHEEL_ALWAYS = true;
+            viewport.addEventListener('wheel', function (e) {
+                if (!WHEEL_ALWAYS && !e.ctrlKey && !e.metaKey) return;
+                e.preventDefault();
+                var box = viewport.getBoundingClientRect();
+                var delta = e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+                zoomAt(e.clientX - box.left, e.clientY - box.top, Math.exp(-delta * 0.0016));
+            }, { passive: false });
+
+            // ---- 拖拽 / 双指缩放 ----
+            var pointers = {};
+            var lastPan = null;
+            var pinchDist = 0;
+
+            function pointerIds() {
+                var ids = [];
+                for (var key in pointers) {
+                    if (pointers.hasOwnProperty(key)) ids.push(key);
+                }
+                return ids;
+            }
+
+            function pinchDistance() {
+                var ids = pointerIds();
+                if (ids.length < 2) return 0;
+                var a = pointers[ids[0]];
+                var b = pointers[ids[1]];
+                return Math.sqrt(Math.pow(a.x - b.x, 2) + Math.pow(a.y - b.y, 2));
+            }
+
+            function pinchCenter() {
+                var ids = pointerIds();
+                var a = pointers[ids[0]];
+                var b = pointers[ids[1]];
+                return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+            }
+
+            viewport.addEventListener('pointerdown', function (e) {
+                if (e.target && e.target.closest && e.target.closest('.collab-dot')) return;
+                pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+                viewport.classList.add('is-dragging');
+                if (viewport.setPointerCapture) {
+                    try { viewport.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+                if (pointerIds().length === 2) pinchDist = pinchDistance();
+                lastPan = { x: e.clientX, y: e.clientY };
+            });
+
+            viewport.addEventListener('pointermove', function (e) {
+                if (!pointers.hasOwnProperty(e.pointerId)) return;
+                pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+                var box = viewport.getBoundingClientRect();
+
+                if (pointerIds().length >= 2) {
+                    var dist = pinchDistance();
+                    var center = pinchCenter();
+                    if (pinchDist > 0) {
+                        zoomAt(center.x - box.left, center.y - box.top, dist / pinchDist);
+                    }
+                    pinchDist = dist;
+                    lastPan = { x: center.x, y: center.y };
+                    return;
+                }
+
+                if (lastPan) {
+                    view.tx += e.clientX - lastPan.x;
+                    view.ty += e.clientY - lastPan.y;
+                    lastPan = { x: e.clientX, y: e.clientY };
+                    applyView();
+                }
+            });
+
+            function endPointer(e) {
+                if (pointers.hasOwnProperty(e.pointerId)) delete pointers[e.pointerId];
+                if (pointerIds().length === 0) {
+                    viewport.classList.remove('is-dragging');
+                    lastPan = null;
+                    pinchDist = 0;
+                }
+            }
+            viewport.addEventListener('pointerup', endPointer);
+            viewport.addEventListener('pointercancel', endPointer);
+            viewport.addEventListener('pointerleave', endPointer);
+
+            viewport.addEventListener('dblclick', function (e) {
+                var box = viewport.getBoundingClientRect();
+                zoomAt(e.clientX - box.left, e.clientY - box.top, 1.5);
+            });
+
+            // ---- 缩放按钮 ----
+            var tools = map.querySelectorAll('.collab-zoom');
+            for (var t = 0; t < tools.length; t++) {
+                tools[t].addEventListener('click', function () {
+                    var act = this.getAttribute('data-zoom');
+                    if (act === 'in') {
+                        zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1.35);
+                    } else if (act === 'out') {
+                        zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, 1 / 1.35);
+                    } else {
+                        view.k = 1;
+                        view.tx = 0;
+                        view.ty = 0;
+                        applyView();
+                    }
+                });
+            }
+
+            // ---- 悬停卡片 ----
+            function positionTip(dot) {
+                if (!dot) return;
+                var box = map.getBoundingClientRect();
+                var rb = dot.getBoundingClientRect();
+                var tw = tip.offsetWidth;
+                var th = tip.offsetHeight;
+                var left = rb.left + rb.width / 2 - box.left - tw / 2;
+                var top = rb.top - box.top - th - 12;
+                if (top < 6) top = rb.bottom - box.top + 12;
+                if (left < 6) left = 6;
+                if (left + tw > box.width - 6) left = box.width - 6 - tw;
+                tip.style.left = Math.round(left) + 'px';
+                tip.style.top = Math.round(top) + 'px';
+            }
+
+            function setActiveArc(id) {
+                for (var i = 0; i < arcNodes.length; i++) {
+                    if (arcNodes[i].getAttribute('data-i') === id) {
+                        arcNodes[i].classList.add('on');
+                    } else {
+                        arcNodes[i].classList.remove('on');
+                    }
+                }
+            }
+
+            function activate(dot) {
+                var id = dot.getAttribute('data-i');
+                var card = cards[id];
+                if (!card) return;
+                for (var i = 0; i < dotNodes.length; i++) dotNodes[i].classList.remove('is-active');
+                dot.classList.add('is-active');
+                tip.innerHTML = card.innerHTML;
+                activeId = id;
+                activeDot = dot;
+                setActiveArc(id);
+                positionTip(dot);
+                tip.classList.add('show');
+                tip.setAttribute('aria-hidden', 'false');
+            }
+
+            function deactivate() {
+                activeId = null;
+                activeDot = null;
+                for (var i = 0; i < dotNodes.length; i++) dotNodes[i].classList.remove('is-active');
+                setActiveArc(null);
+                tip.classList.remove('show');
+                tip.setAttribute('aria-hidden', 'true');
+            }
+
+            // 移出 / 失焦：如果还钉着某个点，就退回到钉住的那张卡
+            function settle() {
+                if (pinnedDot) {
+                    activate(pinnedDot);
+                } else {
+                    deactivate();
+                }
+            }
+
+            for (var n = 0; n < dotNodes.length; n++) {
+                (function (dot) {
+                    dot.addEventListener('mouseenter', function () { activate(dot); });
+                    dot.addEventListener('mouseleave', settle);
+                    dot.addEventListener('focus', function () { activate(dot); });
+                    dot.addEventListener('blur', settle);
+                    dot.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        if (pinnedDot === dot) {
+                            pinnedDot = null;
+                            deactivate();
+                        } else {
+                            pinnedDot = dot;
+                            activate(dot);
+                        }
+                    });
+                })(dotNodes[n]);
+            }
+
+            document.addEventListener('click', function (e) {
+                if (pinnedDot && !map.contains(e.target)) {
+                    pinnedDot = null;
+                    deactivate();
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if ((e.key === 'Escape' || e.keyCode === 27) && pinnedDot) {
+                    pinnedDot = null;
+                    deactivate();
+                }
+            });
+
+            window.addEventListener('resize', applyView);
+            applyView();
         })();
     </script>
 

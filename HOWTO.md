@@ -144,24 +144,91 @@ python tools\build_members.py
 ## 2.7 论文筛选自检（新增或修改论文后必做）
 
 **为什么会筛不出来**：`publications.html` 的三个下拉都是靠论文卡片上的 `data-year` / `data-research` / `data-keywords` 属性过滤的。
-论文的 `research` 只写了「真空吸附」，那么选「仿生人形机器人」时就看不到它——即使它讲的是人形机器人肩关节。
+论文的 `research` 只写了「仿生关节」，那么选「超仿生人形机器人」时就看不到它——即使它讲的就是人形机器人肩关节。
+
+**当前的研究方向（下拉顺序，勿随意改）**
+
+| slug | 英文 | 中文 |
+|---|---|---|
+| `humanoid-robotics` | Hyper-Bionic Humanoid Robotics | 超仿生人形机器人（上级，合并下面三个） |
+| `artificial-joints` | Bionic Joints | 仿生关节 |
+| `artificial-muscles` | Artificial Muscles | 人工肌肉 |
+| `joint-muscle-control` | Control of Joint-Muscle Complex | 关节肌肉复合体的控制 |
+| `suction-adhesion` | Suction in Robotics | 机器人真空吸附（上级，合并下面三个） |
+| `sliding-suction` | Sliding Suction Adhesion | 滑动真空吸附 |
+| `suction-grasping` | Suction Grasping | 真空吸附抓取 |
+| `soft-robotics` | Soft Robotics | 软体机器人 |
+| `general` | General | 其他 |
 
 **规则（写数据源时就定好）**
-1. `research` 决定论文属于哪个研究方向，**可写多个**：`"suction-adhesion humanoid-robotics"`（JSON 写成数组也行，生成器会转换）；
-2. `keywords` 决定「关键词」下拉；论文显示的标签就来自这里，改关键词要连 `tags` 一起改（生成器会校验二者一致）；
-3. 关键词里出现的**方向级标签**（如 `humanoid-robotics`、`suction-adhesion`）必须同时写进 `research`，否则选该方向就是漏这篇；
-4. 例外：「仿生人形机器人」筛选会合并 `artificial-joints` / `artificial-muscles` / `joint-muscle-control` 三个子方向；
-5. 下拉里不要留「没有任何论文」的空选项（选中后空白清单，读者会以为内容丢了）；确实暂时不用就从 `research_options` / `keyword_options` 删掉。
+1. `research` 决定论文属于哪个研究方向，**可写多个**：`"humanoid-robotics artificial-joints"`（JSON 写成数组也行，生成器会转换）；
+2. **关键词优先用研究方向里的词**：能落到某个研究方向的说法，就直接用该方向的名字，不要另造近义词
+   （例如写「仿生关节」而不是「肩关节」之外的近义表述）；研究方向的名字**不要再重复做成关键词**，
+   否则两个下拉里会出现同名的两项；
+3. `keywords` 才是「关键词」下拉的来源；卡片上的标签（`tags`）可以放两类东西——**关键词**（点它按关键词筛）
+   与**研究方向**（点它按研究方向筛）；生成器会自动判断该链到 `?keyword=` 还是 `?research=`；
+4. 关键词里若出现方向级 slug（如 `humanoid-robotics`）必须同时写进 `research`，否则选该方向就是漏这篇；
+5. 例外：**上级方向**（超仿生人形机器人、机器人真空吸附）在前端会合并自己的子方向——
+   超仿生人形机器人 = 仿生关节 + 人工肌肉 + 关节肌肉复合体的控制；机器人真空吸附 = 滑动真空吸附 + 真空吸附抓取 + 软体机器人；
+6. 下拉里不要留「没有任何论文」的空选项（选中后空白清单，读者会以为内容丢了）；确实暂时不用就从 `research_options` / `keyword_options` 删掉。
+   上级方向与「人工肌肉 / 关节肌肉复合体的控制」目前 0 篇是已知情况，用户确认先空着；子方向一有论文就会自动出现在上级里。
 
 **每次的检查动作（三步）**
 1. **年份**：选该论文的年份，能看到它；
-2. **研究方向**：把它应该属于的每一项都选一遍（含「仿生人形机器人」），确认出现；同时反向看一眼没有混进明显无关的论文；
-3. **关键词**：逐个选该论文的关键词，确认都能筛出它；再点论文上的标签（`publications.html?keyword=xxx`），页面会按关键词过滤并闪烁。
+2. **研究方向**：把它应该属于的每一项都选一遍（含「超仿生人形机器人」），确认出现；同时反向看一眼没有混进明显无关的论文；
+3. **关键词**：逐个选该论文的关键词，确认都能筛出它；再点论文上的标签（`publications.html?keyword=xxx`
+   或 `?research=xxx`），页面会按对应条件过滤并闪烁。
 
 **自动化兜底**：`python tools/check_site.py` 已内置「论文筛选覆盖」检查——
-论文声明的方向 / 关键词是否都在下拉里、关键词里的方向级标签是否漏写进 `research`、哪些下拉项无人使用；
-不合格会直接报 `✗` 并以非 0 退出（`tools/publish.sh` 会因此拦住提交）。`build_publications.py` 另会校验 `tags` 与 `keywords` 是否一致、
-缺 `id` 等数据问题。
+论文声明的方向 / 关键词是否都在下拉里、标签挂的研究方向是否漏写进 `research`、哪些下拉项无人使用；
+不合格会直接报 `✗` 并以非 0 退出（`tools/publish.sh` 会因此拦住提交）。`build_publications.py` 另会校验
+关键词标签与 `keywords` 是否一致、缺 `id` 等数据问题。
+
+## 2.8 合作网络地图规则（首页 `#collaboration`）
+
+**位置**：首页 `index.html`，在 Latest News 之后、页脚之前；导航栏没有单独入口。
+
+**唯一数据源**：`data/collaborators.json`。改完必须跑 `python tools/build_collab.py`——
+区块在 `<!-- COLLAB:START --> … <!-- COLLAB:END -->` 之间，是**生成**的，不要手改 `index.html` 那一段。
+
+**每条记录写什么**
+
+| 字段 | 说明 |
+|---|---|
+| `id` | 唯一标识，小写连字符 |
+| `region` | 国家/地区代码（`CN` / `UK` / `HK` …），**决定合不合并**，见下 |
+| `name_en` / `name_zh` | 中文姓名两边都填；**外国人加 `"name_latin": true` 且不填 `name_zh`** |
+| `title_*` / `org_*` | 职称、单位，中英成对 |
+| `city_*` | 城市，只进无障碍标签，卡片上不显示 |
+| `lat` / `lon` | 真实经纬度（WGS84），不要填像素 |
+| `tags` | 卡片上的合作方向，中英成对，如 `{"en": "Soft Robotics", "zh": "软体机器人"}` |
+| `lab: true` | 全表**有且只有一条**，就是本部 |
+
+**四条硬规则（改动时别破坏）**
+
+1. **合并只看 `region`**：只有同一个 region 且落点距离 < 12 个单位（≈4.3°）才并成一个点；
+   不同 region 永不合并——香港（`HK`）与大陆（`CN`）在这个比例尺下几乎重合，也必须是两个点。
+2. **不同 region 撞在一起时只挪屏幕像素**：把非本部的一方按 `--dx/--dy` 挪开约 10 像素
+   （恒定屏幕像素，放大时不会跟着放大），经纬度一个都不改。这是「挪到相邻像素」的容差，不是篡改地理。
+3. **本部只做一个标记**：不弹窗、不响应鼠标、不进 Tab 顺序，只有常显标签 `BIRD Lab · SUSTech`；
+   信息卡只列合作者。
+4. **外国人名不音译**：卡片上永远显示人家的英文名（如 `Jonathan Rossiter`），中文模式下也不翻成汉字。
+
+**卡片上显示什么**：姓名 / 职称 / 单位 / 方向标签。**不显示城市，也没有备注行**——
+以前那种「博士答辩委员」的描述已按你的要求去掉，数据里不要再加回来。
+
+**弧线与人数角标**：鼠标悬停某个点，会从深圳画一条橙色细弧到该点；弧线短于 14 个单位就不画
+（几像素的短线没有意义）。同一个点上有 2 人以上时，点右上角显示人数。
+
+**底图**：`images/map/world-dots.svg`，是**矢量**点阵（7049 个点用「水平虚线」压成 519 条线段，仅 10.5KB），
+放大到任何倍数都清晰。平时不用动；想换密度/风格才跑 `python tools/make_world_dots.py`
+（`--step` 控制网格度数、`--ratio` 控制点大小，需要联网下载公共领域数据）。
+
+**为什么缩放不用 CSS transform**：地图靠「改 `width/height/left/top` + 圆点按比例换算像素」缩放。
+不要改回 `transform: scale()`——浏览器会先把图层按 1 倍栅格化再拉伸，连矢量底图都会糊（这条路踩过坑）。
+
+**常用动作**：加人 → 在 `people` 里加一条（记得 `region`、经纬度、中英字段）；改方向 → 只动那人的 `tags`；
+删人 → 删掉那条。**每次改完都跑** `python tools/build_collab.py` + `python tools/check_site.py`。
 
 ## 3. 指令模板（复制后改几个字即可）
 
@@ -224,6 +291,19 @@ bio_zh 改成「……」，bio_en 改成「……」
 输出 images/news/2026-11-02.jpg
 ```
 
+### ⑦ 更新合作网络地图（规则见 2.8 节）
+```
+按 HOWTO.md 操作。合作网络里加一位：Andrew Conn，英国布里斯托大学，教授，
+方向「软体机器人」，经纬度 51.456 / -2.588（region 填 UK）
+改完跑 build_collab.py 与 check_site.py
+```
+
+### ⑧ 改合作者的方向标签
+```
+按 HOWTO.md 操作（规则见 2.8 节）。把李雪皑的 tags 改成只保留「仿生关节」，
+杨辰光只保留「机器人控制」，改完跑 build_collab.py 与 check_site.py
+```
+
 ---
 
 ## 4. 场景成本对照（估算）
@@ -235,6 +315,7 @@ bio_zh 改成「……」，bio_en 改成「……」
 | 新增一条新闻 | 5–10K | 几十万 |
 | 改导航 / 页脚（全站） | 3–6K | 几十万 |
 | 新增论文 | 3–6K | 几十万 |
+| 合作网络加人 / 改方向标签 | 3–5K | 几十万 |
 
 （K = 千 token。**同样的活，在哪个会话做，比怎么做更决定成本。**）
 
@@ -257,6 +338,8 @@ bio_zh 改成「……」，bio_en 改成「……」
 | `tools/build_members.py` | 由 `data/members.json` 生成成员页 + 成员卡片 |
 | `tools/build_news.py` | 由 `data/news.json` 生成新闻页 + 首页卡片 |
 | `tools/build_publications.py` | 由 `data/publications.json` 生成论文列表与筛选 |
+| `tools/build_collab.py` | 由 `data/collaborators.json` 生成首页合作网络地图 |
+| `tools/make_world_dots.py` | 生成合作地图底图（只在换底图时手动跑一次，需要联网） |
 | `tools/build_chrome.py` | 全站导航栏 / 页脚 / 二维码弹窗同步 |
 | `tools/check_site.py` | 全站自检（链接、图片、双语、标签配对） |
 | `tools/audit_members.py` | 成员数据字段完整性核对 |
@@ -272,6 +355,7 @@ bio_zh 改成「……」，bio_en 改成「……」
 - `data/members.json` → 成员
 - `data/news.json` → 新闻
 - `data/publications.json` → 论文
+- `data/collaborators.json` → 首页「合作网络」地图上的合作者（姓名 / 单位 / 城市 / 经纬度 / 合作方向）
 - `tools/chrome.py` → 导航栏 / 页脚
 
 ---
