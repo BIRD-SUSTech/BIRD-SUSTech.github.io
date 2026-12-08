@@ -1,0 +1,125 @@
+{
+  "_readme": "合作网络唯一数据源。改完运行 python tools/build_collab.py 重新生成 index.html 的区块。坐标用真实经纬度（WGS84），不要填像素；落点由等距圆柱投影算出。只有同一个 region 的人且落点很近（<12 个单位）才会合并成一个点；不同 region（如香港与大陆）永不合并，落点过近时只做几个像素的微调以免叠在一起。本部那条只在地图上做个标记，不弹窗。名字：中文姓名填 name_zh；非中文姓名标 \"name_latin\": true 且不填 name_zh，中英文模式都显示英文名。tags 是卡片上显示的合作方向（中英成对）；city 只用于无障碍标签。",
+  "people": [
+    {
+      "id": "bird-lab",
+      "lab": true,
+      "region": "CN",
+      "name_en": "BIRD Lab · SUSTech",
+      "name_zh": "BIRD Lab · 南方科技大学",
+      "title_en": "Home base",
+      "title_zh": "实验室本部",
+      "org_en": "Southern University of Science and Technology",
+      "org_zh": "南方科技大学",
+      "city_en": "Shenzhen, China",
+      "city_zh": "中国 · 深圳",
+      "lat": 22.594,
+      "lon": 113.994,
+      "tags": []
+    },
+    {
+      "id": "rossiter-bristol",
+      "region": "UK",
+      "name_en": "Jonathan Rossiter",
+      "name_latin": true,
+      "title_en": "Professor",
+      "title_zh": "教授",
+      "org_en": "University of Bristol",
+      "org_zh": "布里斯托大学",
+      "city_en": "Bristol, UK",
+      "city_zh": "英国 · 布里斯托",
+      "lat": 51.458,
+      "lon": -2.601,
+      "tags": [
+        { "en": "Artificial Muscles", "zh": "人工肌肉" },
+        { "en": "Bionic Joints", "zh": "仿生关节" }
+      ]
+    },
+    {
+      "id": "conn-bristol",
+      "region": "UK",
+      "name_en": "Andrew Conn",
+      "name_latin": true,
+      "title_en": "Professor",
+      "title_zh": "教授",
+      "org_en": "University of Bristol",
+      "org_zh": "布里斯托大学",
+      "city_en": "Bristol, UK",
+      "city_zh": "英国 · 布里斯托",
+      "lat": 51.456,
+      "lon": -2.588,
+      "tags": [
+        { "en": "Soft Robotics", "zh": "软体机器人" }
+      ]
+    },
+    {
+      "id": "thuruthel-ucl",
+      "region": "UK",
+      "name_en": "Thomas George Thuruthel",
+      "name_latin": true,
+      "title_en": "Associate Professor",
+      "title_zh": "副教授",
+      "org_en": "University College London",
+      "org_zh": "伦敦大学学院",
+      "city_en": "London, UK",
+      "city_zh": "英国 · 伦敦",
+      "lat": 51.5246,
+      "lon": -0.134,
+      "tags": [
+        { "en": "Sensing & Control", "zh": "感知与控制" }
+      ]
+    },
+    {
+      "id": "xie-dongxing-xiangya",
+      "region": "CN",
+      "name_en": "Dongxing Xie",
+      "name_zh": "谢东兴",
+      "title_en": "Associate Professor",
+      "title_zh": "副教授",
+      "org_en": "Xiangya Hospital, Central South University",
+      "org_zh": "中南大学湘雅医院",
+      "city_en": "Changsha, China",
+      "city_zh": "中国 · 长沙",
+      "lat": 28.208,
+      "lon": 112.983,
+      "tags": [
+        { "en": "Clinical Translation", "zh": "医工交叉" },
+        { "en": "Human Biomechanics", "zh": "人体机制" }
+      ]
+    },
+    {
+      "id": "li-xueai-hit",
+      "region": "CN",
+      "name_en": "Xueai Li",
+      "name_zh": "李雪皑",
+      "title_en": "Associate Professor",
+      "title_zh": "副教授",
+      "org_en": "Harbin Institute of Technology",
+      "org_zh": "哈尔滨工业大学",
+      "city_en": "Harbin, China",
+      "city_zh": "中国 · 哈尔滨",
+      "lat": 45.747,
+      "lon": 126.652,
+      "tags": [
+        { "en": "Bionic Joints", "zh": "仿生关节" }
+      ]
+    },
+    {
+      "id": "yang-chenguang-polyu",
+      "region": "HK",
+      "name_en": "Chenguang Yang",
+      "name_zh": "杨辰光",
+      "title_en": "Professor",
+      "title_zh": "教授",
+      "org_en": "The Hong Kong Polytechnic University",
+      "org_zh": "香港理工大学",
+      "city_en": "Hong Kong, China",
+      "city_zh": "中国 · 香港",
+      "lat": 22.304,
+      "lon": 114.179,
+      "tags": [
+        { "en": "Robot Control", "zh": "机器人控制" }
+      ]
+    }
+  ]
+}

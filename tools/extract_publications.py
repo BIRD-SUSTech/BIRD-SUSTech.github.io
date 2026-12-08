@@ -87,7 +87,11 @@ def parse_items(html):
         tags = []
         tag_block = re.search(r'<div class="tags">(.*?)</div>', body, re.S)
         if tag_block:
-            for tslug, tbody in re.findall(r'<a href="publications\.html\?keyword=([^"]*)">(.*?)</a>', tag_block.group(1), re.S):
+            # 标签有两种：指向关键词的 ?keyword= 与指向研究方向的 ?research=
+            for tslug, tbody in re.findall(
+                r'<a href="publications\.html\?(?:keyword|research)=([^"]*)">(.*?)</a>',
+                tag_block.group(1), re.S,
+            ):
                 en, zh = pair(tbody)
                 tags.append({"slug": tslug, "en": en, "zh": zh})
         rec["tags"] = tags
@@ -116,11 +120,11 @@ def main():
     for i in items:
         flag = "" if (i["title_en"] and i["title_zh"] and i["url"] and i["authors_html"]) else "  [缺字段]"
         print(f"  {i['id']:28s} {i['year']} {i['research']:18s} tags={len(i['tags'])}{flag}")
-    # 检查 tags 是否都能在 keyword_options 中找到
-    known = {o["slug"] for o in data["keyword_options"]}
+    # 检查 tags 是否都能在关键词或研究方向下拉中找到
+    known = {o["slug"] for o in data["keyword_options"]} | {o["slug"] for o in data["research_options"]}
     unknown = sorted({t["slug"] for i in items for t in i["tags"]} - known)
     if unknown:
-        print("[注意] 以下标签不在关键词下拉中：", ", ".join(unknown))
+        print("[注意] 以下标签既不在关键词下拉、也不在研究方向下拉中：", ", ".join(unknown))
     write_lf(DATA, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(f"\n写入 {DATA}")
 

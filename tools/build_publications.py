@@ -30,6 +30,13 @@ LABELS = {
     "keyword": ("All Keywords", "全部关键词"),
 }
 
+# 上级方向（选中时前端会合并子方向，本身不直接挂论文）
+PARENT_KEYS = {"humanoid-robotics", "suction-adhesion"}
+
+# main() 里按数据源填充：用于区分「关键词标签」与「研究方向标签」
+RESEARCH_SLUGS = set()
+KEYWORD_SLUGS = set()
+
 
 def write_lf(path, text):
     with path.open("w", encoding="utf-8", newline="\n") as f:
@@ -73,8 +80,19 @@ def validate(data):
             if s not in keyword_slugs:
                 problems.append(f"{label}: 关键词「{s}」不在 keyword_options 里")
         tag_slugs = [t.get("slug") for t in it.get("tags", [])]
-        if tag_slugs != it.get("keywords", []):
-            problems.append(f"{label}: tags 与 keywords 不一致（{'/'.join(tag_slugs)} vs {'/'.join(it.get('keywords', []))}）")
+        dir_slugs = [s for s in tag_slugs if s in research_slugs and s not in keyword_slugs]
+        kw_tag_slugs = [s for s in tag_slugs if s in keyword_slugs]
+        unknown = [s for s in tag_slugs if s not in keyword_slugs and s not in research_slugs]
+        if unknown:
+            problems.append(f"{label}: 标签「{'/'.join(unknown)}」既不是关键词也不是研究方向")
+        if kw_tag_slugs != it.get("keywords", []):
+            problems.append(
+                f"{label}: 关键词标签与 keywords 不一致"
+                f"（{'/'.join(kw_tag_slugs)} vs {'/'.join(it.get('keywords', []))}）"
+            )
+        for s in dir_slugs:
+            if s not in rlist:
+                problems.append(f"{label}: 标签里挂的研究方向「{s}」没有写进 research，点它会筛出别的东西")
     if problems:
         raise SystemExit("publications.json 数据有问题：\n  - " + "\n  - ".join(problems))
 
@@ -88,7 +106,8 @@ def validate(data):
         ("研究方向", research_slugs, used_r),
         ("关键词", keyword_slugs, used_k),
     ):
-        dead = [s for s in slugs if s not in used]
+        # 上级方向不直接挂论文（前端会合并子方向），不计入「空选项」
+        dead = [s for s in slugs if s not in used and s not in PARENT_KEYS]
         if dead:
             print(f"[提示] {title}下拉里这些项没有任何论文使用：{', '.join(dead)}")
 
@@ -102,8 +121,14 @@ def build_items(items, empty_note):
         attrs += f' data-year="{it["year"]}" data-research="{it["research"]}"'
         attrs += f' data-keywords="{",".join(it["keywords"])}"'
 
+        def tag_link(t):
+            # 标签若本身就是研究方向名（且不是关键词），直接指向研究方向筛选
+            if t["slug"] in RESEARCH_SLUGS and t["slug"] not in KEYWORD_SLUGS:
+                return f'publications.html?research={t["slug"]}'
+            return f'publications.html?keyword={t["slug"]}'
+
         tags = "\n".join(
-            f'                    <a href="publications.html?keyword={t["slug"]}">{i18n(t["en"], t["zh"])}</a>'
+            f'                    <a href="{tag_link(t)}">{i18n(t["en"], t["zh"])}</a>'
             for t in it["tags"]
         )
         blocks.append(f"""            <!-- ====== 论文 {n} ====== -->
@@ -157,9 +182,12 @@ def update_block(html, start_marker, end_marker, new_block, anchor_re=None):
 
 
 def main():
+    global RESEARCH_SLUGS, KEYWORD_SLUGS
     check = "--check" in sys.argv
     data = json.loads(DATA.read_text(encoding="utf-8"))
     items = data["items"]
+    RESEARCH_SLUGS = {o["slug"] for o in data["research_options"]}
+    KEYWORD_SLUGS = {o["slug"] for o in data["keyword_options"]}
     for it in items:
         it["research"] = norm_research(it)
     validate(data)

@@ -30,8 +30,11 @@ SKIP_DIRS = {".git", "node_modules", "tools", "data", "inbox", "member materials
 HREF = re.compile(r'href="([^"#?]+?\.html)(?:[#?][^"]*)?"')
 SRC = re.compile(r'src="([^"]+)"')
 
-# 与 publications.html 中脚本保持一致：「仿生人形机器人」筛选会合并这三个子方向
-HUMANOID_CHILDREN = {"artificial-joints", "artificial-muscles", "joint-muscle-control"}
+# 与 publications.html 中脚本保持一致：选中上级方向时，前端的筛选会把子方向一起并进来
+PARENT_CHILDREN = {
+    "humanoid-robotics": {"artificial-joints", "artificial-muscles", "joint-muscle-control"},
+    "suction-adhesion": {"sliding-suction", "suction-grasping", "soft-robotics"},
+}
 
 
 def check_publication_filters():
@@ -62,12 +65,13 @@ def check_publication_filters():
         # 方向级关键词必须同时体现在 research 上，否则按该方向筛会漏掉这篇
         for s in kws:
             if s in research and s not in r:
-                # 例外：「仿生人形机器人」筛选在前端会合并三个子方向
-                if s == "humanoid-robotics" and set(r) & HUMANOID_CHILDREN:
+                # 例外：上级方向（超仿生人形机器人 / 机器人真空吸附）在前端会合并子方向
+                if s in PARENT_CHILDREN and set(r) & PARENT_CHILDREN[s]:
                     continue
                 errors.append(f"{name}: 关键词含「{s}」但 research 未包含它 → 选「{s}」方向时这篇论文不显示")
     for label, opts, used in (("研究方向", research, used_r), ("关键词", keywords, used_k)):
-        dead = [s for s in opts if s not in used]
+        # 上级方向（如 humanoid-robotics / suction-adhesion）本身不直接挂论文，靠子方向合并，不算空选项
+        dead = [s for s in opts if s not in used and s not in PARENT_CHILDREN]
         if dead:
             warnings.append(f"{label}下拉的 {'/'.join(dead)} 没有任何论文使用（选中后列表为空）")
     return errors, warnings
